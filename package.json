@@ -1,0 +1,64 @@
+{
+  "name": "dsh-plugin-oneclick-update",
+  "version": "1.1.0",
+  "type": "module",
+  "description": "一键检查并更新已安装的 DSH 插件：支持 npm 与 GitHub 来源，跳过不兼容版本，逐项展示进度、回滚与本地插件指引。",
+  "author": "vim5-c",
+  "license": "MIT",
+  "icon": "icon.svg",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vim5-c/dsh-plugin-oneclick-update.git"
+  },
+  "homepage": "https://github.com/vim5-c/dsh-plugin-oneclick-update#readme",
+  "bugs": {
+    "url": "https://github.com/vim5-c/dsh-plugin-oneclick-update/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "plugin-updater",
+    "one-click-update",
+    "github"
+  ],
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.2.2"
+  },
+  "scripts": {
+    "test": "node --test test/updater.test.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE",
+    "docs/PUBLISHING.md",
+    "submission/vim5-c__dsh-plugin-oneclick-update.yml"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  }
+}

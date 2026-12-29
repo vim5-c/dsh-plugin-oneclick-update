@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Plugin One-Click Update",
+    "description": "Checks installed plugins for compatible stable updates, then upgrades them in one click with per-plugin progress, rollback feedback and restart guidance."
+  }
+}
