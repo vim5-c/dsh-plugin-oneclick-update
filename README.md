@@ -27,13 +27,13 @@ GitHub 来源还会检查：仓库 `package.json` 的 `name` 必须等于已安�
 
 ## 安装
 
-当前本地开发版可在 DSH 插件管理中把本目录作为本地插件包安装，或使用 `plugin_manager` 工具：
+已发布到 npm：[dsh-plugin-oneclick-update](https://www.npmjs.com/package/dsh-plugin-oneclick-update)。在 DSH 插件管理/市场中按包名安装即可：
 
-```json
-{ "action": "install_bundle", "target": "<本目录的绝对路径>" }
+```powershell
+dsh plugin --profile web add dsh-plugin-oneclick-update
 ```
 
-发布到 npm 后，也可以在 DSH 插件管理/市场中按包名安装。安装后左侧栏出现 **插件一键更新** 入口。
+本地开发时，也可以在 DSH 插件管理中把本目录作为本地插件包安装。安装后左侧栏出现 **插件一键更新** 入口。
 
 ## 使用
 
@@ -71,7 +71,7 @@ node --test test/updater.test.mjs
 
 ## 发布到插件市场
 
-发布准备与提交步骤见 [docs/PUBLISHING.md](docs/PUBLISHING.md)，其中包含 npm 发布、Awesome DSH Plugin 收录 PR 与自检清单。市场条目位于 `submission/vim5-c__dsh-plugin-oneclick-update.yml`。
+插件已发布到 [npm](https://www.npmjs.com/package/dsh-plugin-oneclick-update)（`v1.1.0`），并已向 Awesome DSH Plugin 提交 [收录 PR #28074](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/28074)。发布状态、后续发版步骤与自检清单见 [docs/PUBLISHING.md](docs/PUBLISHING.md)；市场条目位于 `submission/vim5-c__dsh-plugin-oneclick-update.yml`。
 
 ## 许可证
 

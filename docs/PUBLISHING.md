@@ -2,7 +2,7 @@
 
 本插件已经具备发布所需的 npm 包结构、DSH Bundle 声明、客户端入口、图标与 MIT 许可证。发布到社区插件市场需要先公开 GitHub 仓库并发布 npm 包，然后向 **Awesome DSH Plugin** 提交一个 YAML 文件；市场页面会根据仓库与 npm 数据生成。
 
-> 当前发布状态（2026-12-30）：GitHub 仓库 [vim5-c/dsh-plugin-oneclick-update](https://github.com/vim5-c/dsh-plugin-oneclick-update) 已创建并推送。`npm whoami` 仍未登录，且 `dsh-plugin-oneclick-update` 在 npm 上尚不存在。npm 登录与发布需要账号本人完成，不要把密码、OTP 或 Token 发到对话里。
+> 当前发布状态（2026-12-30，Asia/Shanghai）：GitHub 仓库 [vim5-c/dsh-plugin-oneclick-update](https://github.com/vim5-c/dsh-plugin-oneclick-update) 已公开并推送；npm 包 [dsh-plugin-oneclick-update](https://www.npmjs.com/package/dsh-plugin-oneclick-update) `v1.1.0` 已发布并可从 npm 安装；Awesome DSH Plugin 收录 [PR #28074](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/28074) 已提交。PR 的 `Submission gate` 因仓库创建不足 1 天而暂时失败，该检查会自动重跑，无需重复提交；合并时间由市场维护方决定。
 
 ## 无法直接访问 GitHub 时：先只发 npm
 
@@ -84,7 +84,7 @@ npm view dsh-plugin-oneclick-update version
 
 预期输出 `1.1.0`。后续发版时：修改代码 → 更新 `package.json` 的 `version` → 重新运行测试 → `npm publish --access public` → 在 GitHub 创建对应的版本 Tag / Release。
 
-当前包名 `dsh-plugin-oneclick-update` 未被占用；真正发布前可再运行一次 `npm view dsh-plugin-oneclick-update version` 确认。如果届时已被占用，需要改成未占用的名字（如 `@你的npm用户名/dsh-plugin-oneclick-update`），并同步修改 README 与市场 YAML。
+`dsh-plugin-oneclick-update@1.1.0` 已发布。后续发版前用 `npm view dsh-plugin-oneclick-update version` 确认线上版本，并提升 `package.json` 中的版本号。如果改用新的包名（如 `@你的npm用户名/dsh-plugin-oneclick-update`），需要同步修改 README 与市场 YAML。
 
 ## 4. 向 Awesome DSH Plugin 提交收录
 
@@ -104,6 +104,8 @@ Awesome DSH Plugin 的收录方式是：向 [awesome-dsh-plugin/awesome-dsh-plug
 4. 向 `awesome-dsh-plugin/awesome-dsh-plugin` 的 `main` 分支提交 PR，标题可用 `Add vim5-c/dsh-plugin-oneclick-update`，说明里写清插件的用途、npm 包名和 GitHub 仓库地址。
 5. 等待维护方审核合并；站点索引与 DSH 插件市场随后自动更新。
 
+当前已提交的 PR：[awesome-dsh-plugin/awesome-dsh-plugin#28074](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/28074)。新增文件为 `data/plugins/vim5-c__dsh-plugin-oneclick-update.yml`。
+
 参考：
 
 - 贡献指南：https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/contributing.md
@@ -113,13 +115,13 @@ Awesome DSH Plugin 的收录方式是：向 [awesome-dsh-plugin/awesome-dsh-plug
 
 ## 5. 发布前自检清单
 
-- [ ] `npm test` 全部通过。
-- [ ] `package.json` 的 `name`、`version`、`author`、`repository`、`license` 已更新，且 `version` 与 npm 发布版本一致。
-- [ ] `npm pack --dry-run` 只包含预期的插件运行与说明文件，不包含 `.research`、真实用户数据或密钥。
-- [ ] GitHub 仓库公开、默认分支为 `main`、已添加 `dsh-plugin` Topic。
-- [ ] `npm view dsh-plugin-oneclick-update version` 返回已发布版本。
-- [ ] 市场 YAML 位于 `data/plugins/<owner>__<repo>.yml`，且描述是一行句子。
-- [ ] PR 只新增该 YAML 文件，没有手改生成的 README。
+- [x] `npm test` 全部通过（27 项）。
+- [x] `package.json` 的 `name`、`version`、`author`、`repository`、`license` 已更新，且 `version` 与 npm 发布版本一致。
+- [x] `npm pack --dry-run` 只包含预期的插件运行与说明文件，不包含 `.research`、真实用户数据或密钥。
+- [x] GitHub 仓库公开、默认分支为 `main`、已添加 `dsh-plugin` Topic。
+- [x] `npm view dsh-plugin-oneclick-update version` 返回已发布版本 `1.1.0`。
+- [x] 市场 YAML 位于 `data/plugins/<owner>__<repo>.yml`，且描述是一行句子。
+- [x] PR 只新增该 YAML 文件，没有手改生成的 README。
 
 ## 常见问题
 
