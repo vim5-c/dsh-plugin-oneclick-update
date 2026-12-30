@@ -2,7 +2,7 @@
 
 本插件已经具备发布所需的 npm 包结构、DSH Bundle 声明、客户端入口、图标与 MIT 许可证。发布到社区插件市场需要先公开 GitHub 仓库并发布 npm 包，然后向 **Awesome DSH Plugin** 提交一个 YAML 文件；市场页面会根据仓库与 npm 数据生成。
 
-> 当前发布状态（2026-12-30，Asia/Shanghai）：GitHub 仓库 [vim5-c/dsh-plugin-oneclick-update](https://github.com/vim5-c/dsh-plugin-oneclick-update) 已公开并推送；npm 包 [dsh-plugin-oneclick-update](https://www.npmjs.com/package/dsh-plugin-oneclick-update) 已发布的线上版本是 `v1.1.0`。仓库当前版本 `v1.3.0` 在自动更新、启停/批量操作与 GitLab/Bitbucket 来源之上，又新增专用批量设置模式、按当前排列顺序一键选五个，以及带确认与进度提示的批量卸载，**已更新文档与元数据，尚待提交发布**。Awesome DSH Plugin 收录 [PR #28074](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/28074) 已提交。PR 的 `Submission gate` 因仓库创建不足 1 天而暂时失败，该检查会自动重跑，无需重复提交；合并时间由市场维护方决定。
+> 当前发布状态（2026-12-30，Asia/Shanghai）：GitHub 仓库 [vim5-c/dsh-plugin-oneclick-update](https://github.com/vim5-c/dsh-plugin-oneclick-update) 已公开并推送，`main` 位于 `a889a69`（`feat: add dedicated batch mode, select-first-five, and batch uninstall`），标签 `v1.3.0` 已推送。npm 包 [dsh-plugin-oneclick-update](https://www.npmjs.com/package/dsh-plugin-oneclick-update) 已上线 **`1.3.0` 且 `latest` 为 `1.3.0`**；该版本在自动更新、启停/批量操作与 GitLab/Bitbucket 来源之上，新增了专用批量设置模式、按当前排列顺序一键选五个，以及带确认与进度提示的批量卸载。发布采用 npm staged publishing（暂存发布），并由账号 `w-b` 在 npm 网页用已绑定的安全密钥批准，暂存队列已清空。Awesome DSH Plugin 收录 [PR #28074](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/28074) 已提交并已更新描述；PR 仍开放，`Submission gate` 可能因仓库创建不足 1 天而暂时失败，该检查会自动重跑，无需重复提交；合并时间由市场维护方决定。
 
 ## 无法直接访问 GitHub 时：先只发 npm
 
@@ -82,14 +82,27 @@ npm publish --access public
 npm view dsh-plugin-oneclick-update version
 ```
 
-目前预期输出 `1.1.0`。后续发版时：修改代码 → 更新 `package.json` 的 `version` → 重新运行测试 → `npm publish --access public` → 在 GitHub 创建对应的版本 Tag / Release。
+当前线上版本为 `1.3.0`（`dist-tags.latest` 也是 `1.3.0`）。对于开启了 2FA 且要求暂存发布的 npm 账号，实际发布流程为：
 
-`dsh-plugin-oneclick-update@1.1.0` 已发布；本仓库当前的 `1.3.0` 尚未发布。正式发布 `1.3.0` 时需要：
+```powershell
+npm stage publish --access public
+```
 
-1. 运行 `node --check client.js` 与 `node --test test/updater.test.mjs`（当前 36 项通过），并确认 `git status` 只包含本次发布相关的预期改动、没有临时文件或凭据。
-2. 运行 `npm pack --dry-run` 确认包含更新后的 `README.md`、`docs/PUBLISHING.md`、`locale/*.json`、`submission/*.yml`，不包含 `.research` 或凭据。
-3. 使用具备发布权限且启用 Bypass 2FA 的 npm Granular Access Token 发布（不要把 token 写入仓库、文档或聊天）：`npm publish --access public`。
-4. 用 `npm view dsh-plugin-oneclick-update version` 确认返回 `1.3.0`；再推送本仓库的 GitHub `main` 和对应版本 Tag（如 `v1.3.0`），已有的市场 PR 会自动引用新版本。
+命令提交成功后，记录返回的 stage id。随后在 npm 网页 **Settings → Staged Packages** 点击 **Approve**，按页面提示用账号已绑定的安全密钥/通行密钥批准；也可以在有 2FA 凭据的终端执行 `npm stage approve <stage-id>`。本次 `1.3.0` 的 stage id 为 `1e876873-c5fd-4852-a712-abb31ed8168e`，已在网页批准成功，`npm stage list dsh-plugin-oneclick-update` 返回空列表。
+
+注意：
+
+- 生成粒度 token 时需要启用 Bypass 2FA 并有对应发布权限；普通 token 可能只能暂存、不能批准。不要把任何 token、验证码或恢复码写入仓库、文档或聊天。
+- npm 官方文档说明暂存版本发布（`npm stage publish`）不需要 2FA，但批准（`npm stage approve`）需要 2FA 证明；部分旧版 npm CLI 或不支持安全密钥的终端可能无法完成批准，此时在 npm 网页审批更稳。
+- 发布前先运行 `node --check client.js`、`node --test test/updater.test.mjs`（当前 36 项通过）和 `npm pack --dry-run`，确认只包含预期的插件运行与说明文件，不包含 `.research`、临时文件或凭据。
+
+本次 `1.3.0` 的实际发布结果：
+
+1. `v1.3.0` 的 GitHub `main` 提交为 `a889a69`，标签 `v1.3.0` 已推送；npm 包 `dsh-plugin-oneclick-update@1.3.0` 的 tarball 为 `https://registry.npmjs.org/dsh-plugin-oneclick-update/-/dsh-plugin-oneclick-update-1.3.0.tgz`，共 11 个文件。
+2. 用 `npm view dsh-plugin-oneclick-update version dist-tags` 确认返回 `1.3.0`、`latest: 1.3.0`。
+3. 市场 PR #28074 的描述已同步到 `v1.3.0` 的能力与发布状态；合并前继续保持关注即可，不需要为 npm 发布重复创建 PR。
+
+后续发版时：修改代码 → 更新 `package.json` 的 `version`（已发布版本不可覆盖）→ 重新运行测试与 `npm pack --dry-run` → `npm stage publish --access public` → 完成 2FA 批准 → 验证 `npm view` → 推送 GitHub `main` 和新的版本 Tag。
 
 后续发版前先用 `npm view dsh-plugin-oneclick-update version` 确认线上版本，并提升 `package.json` 中的版本号。如果改用新的包名（如 `@你的npm用户名/dsh-plugin-oneclick-update`），需要同步修改 README 与市场 YAML。
 ## 4. 向 Awesome DSH Plugin 提交收录
@@ -122,10 +135,10 @@ Awesome DSH Plugin 的收录方式是：向 [awesome-dsh-plugin/awesome-dsh-plug
 ## 5. 发布前自检清单
 
 - [x] `npm test` 全部通过（36 项）。
-- [x] `package.json` 的 `name`、`version`、`author`、`repository`、`license` 已更新；当前仓库为待发布的 `1.3.0`，与 npm 线上 `1.1.0` 的差异属于尚未发版。
+- [x] `package.json` 的 `name`、`version`、`author`、`repository`、`license` 已更新；当前仓库版本 `1.3.0` 与 npm 线上版本一致。
 - [x] `npm pack --dry-run` 只包含预期的插件运行与说明文件，不包含 `.research`、真实用户数据或密钥。
 - [x] GitHub 仓库公开、默认分支为 `main`、已添加 `dsh-plugin` Topic。
-- [x] `npm view dsh-plugin-oneclick-update version` 当前返回已发布版本 `1.1.0`（`1.3.0` 发布后应返回 `1.3.0`）。
+- [x] `npm view dsh-plugin-oneclick-update version` 返回已发布版本 `1.3.0`，且 `dist-tags.latest` 为 `1.3.0`。
 - [x] 市场 YAML 位于 `data/plugins/<owner>__<repo>.yml`，且描述是一行句子。
 - [x] PR 只新增该 YAML 文件，没有手改生成的 README。
 
@@ -134,4 +147,4 @@ Awesome DSH Plugin 的收录方式是：向 [awesome-dsh-plugin/awesome-dsh-plug
 - **只在 GitHub 开源、没发 npm，可以吗？** 市场可以被引导到仓库，但安装来源需要用户能解析到包。发到 npm 后体验最稳，也便于使用本插件的 npm 更新路径。
 - **为什么 `icon` 没填？** Awesome 的市场卡片图标只接收托管在 GitHub 的 PNG/JPG/WebP 位图，不接受 SVG。当前的 `icon.svg` 是 DSH 插件图标；以后把 180×180 的 PNG 放到仓库 `assets/icon-180.png`，再在 YAML 增加 `icon:` 即可。
 - **需要 `tarball` 字段吗？** 不需要。本插件可以从 npm 或 GitHub 安装，`tarball` 仅用于无法从源码安装的预构建包。
-- **发布后如何让本插件自己更新？** 发布到 npm 后，用 npm 重新安装一次，使 Profile 中记录的来源变成 `dsh-plugin-oneclick-update@1.1.0`（而不是本地 `link:` 路径），之后它就能检查并更新自己在 npm 上的新版本。
+- **发布后如何让本插件自己更新？** 发布到 npm 后，用 npm 重新安装一次，使 Profile 中记录的来源变成 `dsh-plugin-oneclick-update@1.3.0`（而不是本地 `link:` 路径），之后它就能检查并更新自己在 npm 上的新版本。

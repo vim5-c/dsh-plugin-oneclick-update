@@ -2,7 +2,7 @@
 
 站在 DSH 原生插件管理能力之上的更新、启停与卸载面板：打开左侧栏 **插件一键更新**，自动检查当前 Profile 中已安装插件的版本，点一次即可逐个升级，或启用、停用、卸载单个/勾选的插件；还可以开启自动更新，并用专用批量设置按排列顺序一键选五个。当前版本 `1.3.0`。
 
-> 发布状态：`1.3.0` 为本次功能更新，npm 线上最新已发布版本仍为 `1.1.0`；升级前请以 `npm view dsh-plugin-oneclick-update version` 为准。
+> 发布状态：`1.3.0` 已于 2026-12-30 发布到 npm（`latest`），GitHub 已推送对应的 `v1.3.0` 标签；升级前请以 `npm view dsh-plugin-oneclick-update version` 为准。
 
 ## 支持哪些来源
 
@@ -36,13 +36,13 @@ GitHub、GitLab、Bitbucket 的 Git 来源都会检查：目标 `package.json` �
 
 ## 安装
 
-已在 npm 发布过 `1.1.0`：[dsh-plugin-oneclick-update](https://www.npmjs.com/package/dsh-plugin-oneclick-update)。在 DSH 插件管理/市场中按包名安装即可：
+已在 npm 发布 [dsh-plugin-oneclick-update](https://www.npmjs.com/package/dsh-plugin-oneclick-update)，当前线上版本为 `1.3.0`。在 DSH 插件管理/市场中按包名安装即可：
 
 ```powershell
 dsh plugin --profile web add dsh-plugin-oneclick-update
 ```
 
-本地开发或体验 `1.3.0` 新功能时，也可以在 DSH 插件管理中把本目录作为本地插件包安装。安装后左侧栏出现 **插件一键更新** 入口。
+本地开发或体验最新代码时，也可以在 DSH 插件管理中把本目录作为本地插件包安装。安装后左侧栏出现 **插件一键更新** 入口。
 
 ## 使用
 
@@ -97,7 +97,7 @@ node --test test/updater.test.mjs
 
 ## 发布到插件市场
 
-插件已发布过 [npm](https://www.npmjs.com/package/dsh-plugin-oneclick-update)（当前 npm 线上 `v1.1.0`；本仓库 `v1.3.0` 待发布），并已向 Awesome DSH Plugin 提交 [收录 PR #28074](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/28074)。`v1.3.0` 的发布步骤、状态与自检清单见 [docs/PUBLISHING.md](docs/PUBLISHING.md)；市场条目位于 `submission/vim5-c__dsh-plugin-oneclick-update.yml`。
+插件已发布到 [npm](https://www.npmjs.com/package/dsh-plugin-oneclick-update)，当前线上版本为 `v1.3.0`；GitHub `main` 与 `v1.3.0` 标签已推送，并已向 Awesome DSH Plugin 提交 [收录 PR #28074](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/28074)，PR 描述已同步到这一版本，目前等待维护方审核和校验。发布步骤、状态与自检清单见 [docs/PUBLISHING.md](docs/PUBLISHING.md)；市场条目位于 `submission/vim5-c__dsh-plugin-oneclick-update.yml`。
 
 ## 许可证
 
