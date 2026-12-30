@@ -9,8 +9,8 @@ DeepSeek Harness（DSH）的 Web UI 插件，在左侧栏增加「插件一键�
 
 - 扫描当前 Profile 已安装插件并检查更新（npm、GitHub、GitLab、Bitbucket）。
 - 单插件更新、全部更新、失败重试、停止后续更新；展示进度、回滚与重启提示。
-- 自动更新开关（默认关闭，偏好保存在浏览器 localStorage）。
-- 单插件启用/停用；专用批量设置模式；批量启用/停用/更新/卸载；**按当前列表顺序一键选五个**。
+- 自动更新开关（默认关闭，偏好保存在浏览器 localStorage；自动更新对象是**本插件自己**，其他插件一律不自动更新）。
+- 单插件启用/停用；专用批量设置模式；批量启用/停用/更新/卸载；**按当前列表顺序一键选五个（可连点续选，每批 +5，保留已有选择）**。
 - 批量卸载带风险确认，卸载完全交给 DSH 原生 `removeBundle`。
 
 ## 2. 位置与链接
@@ -115,7 +115,7 @@ window.__ModuleLoader__.load({
 ### 启用 / 停用
 
 - `setBundleEnabled`：`invoke('setBundleEnabled', [name, enabled], UPDATE_TIMEOUT_MS)`；`parseEnablePayload` 解析直接结果或 ok 包裹及错误；核对原生回执与 `fetchBundle` 实际状态。必要时标记重启（`restartNames`/`restartSet`）。
-- 本插件自身保护：不能停用/勾选/更新/卸载自己；界面提示前往「插件监管中心」操作。`canUninstallRow(row, selfName)` 判定是否可卸载（内置/受管理/自身不可）。
+- 本插件自身保护：不能停用/勾选/卸载自己（停用/卸载请到「插件监管中心」操作）；**但允许更新自己**（行内手动更新按钮 + 顶部自动更新开关，走专用 `runSelfUpdate`）。`canUninstallRow(row, selfName)` 判定是否可卸载（内置/受管理/自身不可）。
 - 单个启停 `runToggle`，批量 `runToggles`；进度 `toggleProgress`、汇总 `lastToggleRun`、`summarizeToggleRun`。
 
 ### 卸载
@@ -128,7 +128,7 @@ window.__ModuleLoader__.load({
 
 - `batchMode` 默认 `false`：默认列表**不显示**勾选框和批量操作栏，只有点工具栏「批量设置」才进入；点「退出批量」退出并清空选择。**这是用户的明确偏好，不要改回常显勾选框。**
 - 进入/退出批量、手动重新扫描时清空 `selected`（`Set` of names）。`useMemo` 算 `visibleRows`/选择状态。
-- `pickFirstSelectableRows(rows, limit = 5, selfName = PACKAGE)`：纯函数，按传入顺序取前 5 个可选项；实际调用时传入**当前可见/筛选后的列表顺序**，跳过本插件、忙碌/正在更新/正在卸载/正在启停等不可选行；不足 5 个就有几个选几个；**替换**旧选择。UI 按钮名「一键选五个」。
+- `pickFirstSelectableRows(rows, limit = 5, selfName = PACKAGE, skip = null)`：纯函数，按传入顺序取前 5 个可选项；实际调用时传入**当前可见/筛选后的列表顺序**，跳过本插件、忙碌/正在更新/正在卸载/正在启停等不可选行；`skip`（Set 或数组）里的名字视为已选、不再重复挑出；不足 5 个就有几个选几个。`selectFive` 以 `setSelected` 函数式更新把新一批**并入**当前选择（承接续选，不替换）；UI 按钮名「一键选五个」，已有选择时显示「再选五个」，「清空选择」仍可一键清空。
 - 全选 `toggleSelectAll` 也只选当前可见可选项。
 - 批量动作各自用 `selected` 与当前行过滤后执行：更新选中、启用选中、停用选中、卸载选中。
 - 操作栏按钮计数与禁用状态需与 `selected`、当前状态匹配；操作期间（`running`、`toggling`、`removing`）锁定重复操作。
@@ -136,7 +136,7 @@ window.__ModuleLoader__.load({
 ### 自动更新与保护
 
 - 键名见 `AUTO_UPDATE_KEY`（`dsh-plugin-oneclick-update.auto-update`）；`readAutoPreference` / `writeAutoPreference` 容错不可用 storage；默认关闭。字段 `autoUpdate` 状态。
-- `useEffect`：scanState 变为 `ready` 且 `autoUpdate` 为真且未尝试过时，用 `autoAttemptedRef` 防重复，自动按顺序升级所有可更新项（复用 `runUpdates`），展示自动更新开始文案与结果；只在打开面板后触发，不启用/停用或更新本地来源。
+- `useEffect`：scanState 变为 `ready` 且 `autoSelf` 为真且未尝试过时，用 `autoAttemptedRef` 防重复，调用 `runSelfUpdate()` **只更新本插件自己**（纯函数 `pickSelfAutoCandidate(rows)` 判定：本插件行 status=update 且有 target 且不在 updating，否则返回 null；其他插件永不自动更新）。`runSelfUpdate` 复用 `updateOne`（npm/Git 全流程含回滚），置 `runningRef` 互斥，成功后行状态 updated/restart + `selfUpdatedNotice` 文案；手动入口 `updateOneClick(PACKAGE)` 同样走 `runSelfUpdate`（不进批量队列）。只在打开面板后触发一次，不后台轮询。UI 开关标题「自动更新」旁小字注明「仅指本插件自动更新自己，不会自动更新面板里的其他插件」。
 - 操作期间显示明确「请保持 DSH 打开 / 不要切到对话框、关闭窗口或刷新」提示；`beforeunload` 在 `running || toggling || removing` 时提醒。浏览器只能弹原生确认，不能防止强制结束；README 也如实说明。
 - 自动更新、启停、卸载共用 `runningRef` / `togglingRef` / `removingRef` 互斥，避免并发。
 
@@ -190,7 +190,7 @@ npm pack --dry-run
 - **范围**：只支持公开 GitHub、`gitlab.com`、`bitbucket.org`；自建 Git 主机不支持，跳过并说明。本地 `link:`/`file:` 插件没有远端版本源，不自动更新，显示手动更新指引。
 - **Git 未固定来源**需要移除旧版再安装新版，可能存在短暂不可用；回滚只在最近 20 个提交里能找到旧版本时尝试，可能无法恢复；npm 更新不会走这条两步流程。
 - **不会**自动启用/停用插件、不会自动安装脚本、不会直接写 Profile、不会恢复插件用户数据。
-- `one-click select five` 按**当前可见列表顺序**，不是名称/版本排序；筛选、当前页签会影响结果；只在批量模式生效；当前列表可选项不足 5 就全选，替换旧选择。
+- `one-click select five` 按**当前可见列表顺序**，不是名称/版本排序；筛选、当前页签会影响结果；只在批量模式生效；当前列表可选项不足 5 就全选。已有选择时按钮显示「再选五个」，继续选中后面未选的 5 个并保留旧选择（承接续选，不再替换）；清空靠「清空选择」/退出批量/重新扫描。
 - 默认批量模式关闭；不显示 checkbox，避免界面臃肿——这是用户特意要求。
 - 自动更新默认关闭；状态只保存在浏览器本地存储，不写入 Profile/仓库；打开面板才触发，不后台轮询。
 - 强制结束进程/断电时 `beforeunload` 无法保证；界面只能提示保持 DSH 打开，并在重新打开后重试。

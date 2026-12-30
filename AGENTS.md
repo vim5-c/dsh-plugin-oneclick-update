@@ -20,15 +20,15 @@ node --check client.js
 node --test test/updater.test.mjs
 ```
 
-Baseline: 36 tests pass. Repo should be clean. Read `docs/PROJECT_KB.md` before touching code.
+Baseline: 38 tests pass (updated 2026-12-30). Repo should be clean. Read `docs/PROJECT_KB.md` before touching code.
 
 ## Hard product constraints (user-requested)
 
 - Batch mode is **off by default**. Checkboxes and batch action bar appear only after clicking **批量设置**; exiting clears selection. Do not make checkboxes always visible.
-- **一键选五个** selects the first 5 selectable plugins in the **current visible list order** (after search/status filter), skips self/busy/protected rows, fills fewer if fewer are available, and replaces prior selection.
+- **一键选五个** selects the first 5 selectable plugins in the **current visible list order** (after search/status filter), skips self/busy/protected rows, fills fewer if fewer are available; clicking again (button becomes **再选五个**) continues with the NEXT 5 and keeps the prior selection (cumulative; clear via 清空选择 or exit batch).
 - Uninstall is available only from batch mode, always requires an explicit confirmation modal listing plugins/versions and warning about irreversible effects, and must use native `removeBundle` with progress/summary/restart guidance.
-- Auto-update defaults off; preference is browser-local only (`dsh-plugin-oneclick-update.auto-update`); only updates compatible stable updates; never auto-enables/disables plugins or updates local-link/file sources.
-- The plugin must protect itself: no self check/disable/update/uninstall in the panel; direct users to 「插件监管中心」.
+- Auto-update defaults off; preference is browser-local only (`dsh-plugin-oneclick-update.auto-self-update`); it only ever updates **this plugin itself** (compatible stable releases); never auto-updates other plugins or auto-enables/disables anything or updates local-link/file sources.
+- The plugin protects itself except for self-update: no self disable/uninstall in the panel (direct users to 「插件监管中心」); the user explicitly requested (2026-12-30) that 「自动更新」 now means **this plugin updates itself** on next open — other plugins are never auto-updated, and the self row offers a manual Update button via the dedicated `runSelfUpdate` path (`pickSelfAutoCandidate` pure helper gates it).
 - Updates/toggles/uninstalls show “keep DSH open” protection plus `beforeunload`; do not claim this prevents force-kill/power loss.
 - Never auto-approve or run plugin install scripts; never write Profile config directly; delegate to native `pluginManager`.
 

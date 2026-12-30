@@ -16,12 +16,15 @@ window.__ModuleLoader__.load({
         nav: '插件一键更新',
         eyebrow: 'PLUGIN UPDATER',
         heroTitle: '插件一键更新',
-        heroSubtitle: '一键更新、启用、停用或卸载已安装的 DSH 插件，支持自动更新与批量设置；兼容 npm、GitHub、GitLab、Bitbucket 等来源，进度、回滚与重启提示一目了然。',
+        heroSubtitle: '一键更新、启用、停用或卸载面板中的其他 DSH 插件，支持批量设置与本插件自动更新自己；兼容 npm、GitHub、GitLab、Bitbucket 等来源，进度、回滚与重启提示一目了然。',
         autoUpdate: '自动更新',
+        autoUpdateScope: '仅指本插件自动更新自己，不会自动更新面板里的其他插件',
         autoOn: '已开启',
         autoOff: '已关闭',
         autoBannerTitle: '自动更新已开启',
-        autoBannerSub: '每次打开本页面，检查到可用更新后会自动开始。更新期间请停留在本页面；可随时关闭自动更新。',
+        autoBannerSub: '每次打开本页面，检查到本插件的新版本后会自动更新自己；其他插件不会被动，需要你手动更新。更新会重新加载本面板界面，属于正常现象，期间请保持 DSH 打开。',
+        selfUpdatedNotice: '本插件已自动更新到 v{version}，界面正在重新加载；若未变化，请重启 DSH 后生效。',
+        selfUpdateNowHint: '本插件发现新版本 v{version}，点击后将自己更新本插件；更新会重新加载本面板界面。',
         autoSummaryPrefix: '自动更新：',
         waitTitle: '正在更新，请耐心等待',
         waitSub: '请停留在本页，不要跳转到对话框、关闭窗口或刷新页面；更新完成后再离开。',
@@ -33,8 +36,9 @@ window.__ModuleLoader__.load({
         batchExit: '退出批量',
         batchSettingsHint: '进入批量模式后显示每行勾选框和批量操作',
         selectFirstFive: '一键选五个',
-        selectFirstFiveHint: '按当前列表的显示顺序，选中前 5 个可选插件',
-        selfHint: '为免更新或停用时界面被关闭，本插件请在「插件监管中心」操作。',
+        selectFirstFiveMore: '再选五个',
+        selectFirstFiveHint: '按当前列表的显示顺序，选中前 5 个可选插件；已有选择时继续选中接下来的 5 个并保留之前的选择',
+        selfHint: '本插件可以更新自己（开启上方「自动更新」或点本行的更新），但启用/停用请在「插件监管中心」操作。',
         bulkUpdate: '更新选中 ({count})',
         bulkEnable: '启用选中 ({count})',
         bulkDisable: '停用选中 ({count})',
@@ -205,12 +209,15 @@ window.__ModuleLoader__.load({
         nav: 'Plugin Updater',
         eyebrow: 'PLUGIN UPDATER',
         heroTitle: 'Plugin One-Click Update',
-        heroSubtitle: 'Update, enable, disable or uninstall installed DSH plugins in one place, with auto-update and batch tools; supports npm, GitHub, GitLab and Bitbucket sources with clear progress, rollback and restart guidance.',
+        heroSubtitle: 'Update, enable, disable or uninstall other installed DSH plugins in one place, with batch tools and a self auto-update for this plugin; supports npm, GitHub, GitLab and Bitbucket sources with clear progress, rollback and restart guidance.',
         autoUpdate: 'Auto-update',
+        autoUpdateScope: 'Means this plugin updates itself automatically; other plugins are never updated automatically',
         autoOn: 'On',
         autoOff: 'Off',
         autoBannerTitle: 'Auto-update is on',
-        autoBannerSub: 'Each time you open this page, available updates start automatically after the check. Stay on this page while updating; you can turn auto-update off at any time.',
+        autoBannerSub: 'Each time you open this page, a newer version of this plugin is updated automatically after the check; other plugins are untouched and still need manual updates. Updating reloads this panel UI, which is expected — keep DSH open meanwhile.',
+        selfUpdatedNotice: 'This plugin updated itself to v{version} and the UI is reloading; restart DSH if the change is not visible.',
+        selfUpdateNowHint: 'A newer version v{version} of this plugin is available. Click to update this plugin itself; the panel UI will reload.',
         autoSummaryPrefix: 'Auto-update: ',
         waitTitle: 'Updating — please wait',
         waitSub: 'Stay on this page. Do not switch to the chat, close the window, or refresh until the update finishes.',
@@ -222,8 +229,9 @@ window.__ModuleLoader__.load({
         batchExit: 'Exit batch',
         batchSettingsHint: 'Show per-plugin checkboxes and batch actions',
         selectFirstFive: 'Select 5',
-        selectFirstFiveHint: 'Select the first 5 selectable plugins in the current list order',
-        selfHint: 'To keep this UI from being closed during an update or disable action, manage this plugin in Plugin Manager.',
+        selectFirstFiveMore: 'Select 5 more',
+        selectFirstFiveHint: 'Select the first 5 selectable plugins in the current list order; when something is already selected, continue with the next 5 and keep the prior selection',
+        selfHint: 'This plugin may update itself (turn on the Auto-update switch above, or use Update here), but enable or disable it in Plugin Manager.',
         bulkUpdate: 'Update selected ({count})',
         bulkEnable: 'Enable selected ({count})',
         bulkDisable: 'Disable selected ({count})',
@@ -989,12 +997,14 @@ window.__ModuleLoader__.load({
       return { ok: false, application, changed: result.changed, error }
     }
 
-    function pickFirstSelectableRows(rows, limit = 5, selfName = PACKAGE) {
+    function pickFirstSelectableRows(rows, limit = 5, selfName = PACKAGE, skip = null) {
       const names = []
       if (!Array.isArray(rows) || typeof limit !== 'number' || !(limit > 0)) return names
+      const skipSet = skip instanceof Set ? skip : (Array.isArray(skip) ? new Set(skip) : null)
       for (const row of rows) {
         if (!row || typeof row.name !== 'string' || !row.name) continue
         if (row.name === selfName || row.phase === 'updating' || row.phase === 'removing' || row.phase === 'removed' || row.switchPhase) continue
+        if (skipSet && skipSet.has(row.name)) continue
         if (names.includes(row.name)) continue
         names.push(row.name)
         if (names.length >= limit) break
@@ -1006,7 +1016,7 @@ window.__ModuleLoader__.load({
       return Boolean(row && typeof row.name === 'string' && row.name && row.name !== selfName && row.removable === true)
     }
 
-    const AUTO_UPDATE_KEY = 'dsh-plugin-oneclick-update.auto-update'
+    const AUTO_UPDATE_KEY = 'dsh-plugin-oneclick-update.auto-self-update'
 
     function browserAutoStorage() {
       try {
@@ -1022,6 +1032,13 @@ window.__ModuleLoader__.load({
       } catch {
         return false
       }
+    }
+
+    // 自动更新只针对本插件自己：返回本插件可更新的版本号，否则 null（其他插件永不自动更新）。
+    function pickSelfAutoCandidate(rows, selfName = PACKAGE) {
+      const row = Array.isArray(rows) ? rows.find((item) => item && item.name === selfName) : null
+      if (!row || row.status !== 'update' || !row.target || row.phase === 'updating') return null
+      return row.target
     }
 
     function writeAutoPreference(storage, enabled) {
@@ -1850,12 +1867,13 @@ window.__ModuleLoader__.load({
 
       let action = null
       if (row.status === 'update') {
+        const selfRowReady = !isSelf || Boolean(row.target)
         action = h('button', {
           type: 'button',
           className: 'ocu-btn soft small',
-          disabled: rowBusy || isSelf,
+          disabled: rowBusy || !selfRowReady,
           onClick: () => onUpdate(row.name),
-          title: isSelf ? t('selfHint') : undefined,
+          title: isSelf ? (selfRowReady ? t('selfUpdateNowHint', { version: row.target }) : t('selfHint')) : undefined,
           'aria-label': (row.phase === 'failed' ? t('rowRetry') : t('rowUpdate')) + ' ' + title,
         }, updating ? h('span', { className: 'ocu-spinner' }) : h(Glyph, { name: 'download', size: 14 }),
         updating ? t('statusUpdating') : (row.phase === 'failed' ? t('rowRetry') : t('rowUpdate')))
@@ -1977,7 +1995,7 @@ window.__ModuleLoader__.load({
       const [removePlan, setRemovePlan] = useState(null)
       const [batchMode, setBatchMode] = useState(false)
       const [selected, setSelected] = useState(() => new Set())
-      const [autoUpdate, setAutoUpdate] = useState(() => readAutoPreference(browserAutoStorage()))
+      const [autoSelf, setAutoSelf] = useState(() => readAutoPreference(browserAutoStorage()))
       const [tab, setTab] = useState('all')
       const [query, setQuery] = useState('')
       const runningRef = useRef(false)
@@ -2418,6 +2436,54 @@ window.__ModuleLoader__.load({
         }
       }, [patchRow, updateOne])
 
+      // 本插件自我更新专用路径：不进批量队列，不与其他插件并发。
+      // updateOne 会按来源（npm / 已固定 Git / 未固定 GitHub）自动选择正确流程。
+      const runSelfUpdate = useCallback(async () => {
+        if (runningRef.current || togglingRef.current || removingRef.current) return
+        const row = rowsRef.current.find((item) => item.name === PACKAGE)
+        if (!row || row.status !== 'update' || !row.target || row.phase === 'updating') return
+        runningRef.current = true
+        stopRequestedRef.current = false
+        if (mountedRef.current) {
+          setRunning(true)
+          setProgress({ total: 1, done: 0, currentName: PACKAGE, currentVersion: row.version, target: row.target })
+        }
+        patchRow(PACKAGE, { phase: 'updating', notice: null, error: null })
+        const outcome = await updateOne(row)
+        runningRef.current = false
+        if (!mountedRef.current) return
+        setRunning(false)
+        setProgress(null)
+        if (outcome.kind === 'updated' || outcome.kind === 'restart') {
+          patchRow(PACKAGE, {
+            status: outcome.kind,
+            phase: null,
+            target: null,
+            release: null,
+            registry: null,
+            updateKind: null,
+            gitSpec: null,
+            gitSha: null,
+            version: outcome.version,
+            notice: { key: 'selfUpdatedNotice', version: outcome.version },
+            error: null,
+          })
+          if (outcome.kind === 'restart' && !restartNamesRef.current.includes(PACKAGE)) {
+            restartNamesRef.current = [...restartNamesRef.current, PACKAGE]
+            setRestartNames(restartNamesRef.current)
+          }
+        } else {
+          patchRow(PACKAGE, {
+            status: 'update',
+            phase: 'failed',
+            version: outcome.version || row.version,
+            notice: outcome.notice,
+            error: null,
+          })
+        }
+        setCheckedAt(Date.now())
+      }, [patchRow, updateOne])
+
       const requestStop = useCallback(() => {
         if (!runningRef.current) return
         stopRequestedRef.current = true
@@ -2617,14 +2683,11 @@ window.__ModuleLoader__.load({
       }, [])
 
       useEffect(() => {
-        if (!autoUpdate || scanState !== 'ready' || running || toggling || removing || autoAttemptedRef.current) return
-        const names = rowsRef.current
-          .filter((row) => row.name !== PACKAGE && row.status === 'update' && row.target && row.phase !== 'updating')
-          .map((row) => row.name)
-        if (names.length === 0) return
+        if (!autoSelf || scanState !== 'ready' || running || toggling || removing || autoAttemptedRef.current) return
+        if (pickSelfAutoCandidate(rowsRef.current) === null) return
         autoAttemptedRef.current = true
-        void runUpdates(names, { automatic: true })
-      }, [autoUpdate, scanState, running, toggling, removing, runUpdates])
+        void runSelfUpdate()
+      }, [autoSelf, scanState, running, toggling, removing, runSelfUpdate])
 
       useEffect(() => {
         if (!(running || toggling || removing)) return undefined
@@ -2647,13 +2710,13 @@ window.__ModuleLoader__.load({
         return () => window.removeEventListener('keydown', handleKey)
       }, [removePlan])
 
-      const toggleAutoUpdate = useCallback(() => {
+      const toggleAutoSelf = useCallback(() => {
         if (runningRef.current || togglingRef.current || removingRef.current) return
-        const next = !autoUpdate
-        setAutoUpdate(next)
+        const next = !autoSelf
+        setAutoSelf(next)
         writeAutoPreference(browserAutoStorage(), next)
         autoAttemptedRef.current = false
-      }, [autoUpdate])
+      }, [autoSelf])
 
       const updateAll = useCallback(() => {
         if (runningRef.current || togglingRef.current || removingRef.current || scanState !== 'ready') return
@@ -2663,8 +2726,13 @@ window.__ModuleLoader__.load({
 
       const updateOneClick = useCallback((name) => {
         if (runningRef.current || togglingRef.current || removingRef.current) return
+        if (name === PACKAGE) {
+          autoAttemptedRef.current = true
+          void runSelfUpdate()
+          return
+        }
         void runUpdates([name])
-      }, [runUpdates])
+      }, [runUpdates, runSelfUpdate])
 
       const startScan = useCallback(() => {
         if (runningRef.current || togglingRef.current || removingRef.current) return
@@ -2733,7 +2801,11 @@ window.__ModuleLoader__.load({
 
       const selectFive = useCallback(() => {
         if (runningRef.current || togglingRef.current || removingRef.current) return
-        setSelected(new Set(pickFirstSelectableRows(selectableVisibleRows, 5, PACKAGE)))
+        setSelected((previous) => {
+          const next = new Set(previous)
+          for (const name of pickFirstSelectableRows(selectableVisibleRows, 5, PACKAGE, previous)) next.add(name)
+          return next
+        })
       }, [selectableVisibleRows])
 
       let primaryLabel = t('primaryUpdate', { count: batchUpdateCount })
@@ -2815,17 +2887,17 @@ window.__ModuleLoader__.load({
               h('button', {
                 type: 'button',
                 role: 'switch',
-                'aria-checked': autoUpdate,
-                className: 'ocu-auto' + (autoUpdate ? ' on' : ''),
+                'aria-checked': autoSelf,
+                className: 'ocu-auto' + (autoSelf ? ' on' : ''),
                 disabled: running || toggling || removing,
-                onClick: toggleAutoUpdate,
+                onClick: toggleAutoSelf,
                 title: t('autoBannerSub'),
-                'aria-label': t('autoUpdate') + ': ' + (autoUpdate ? t('autoOn') : t('autoOff')),
+                'aria-label': t('autoUpdate') + ': ' + (autoSelf ? t('autoOn') : t('autoOff')),
               },
               h('span', { className: 'ocu-auto-track', 'aria-hidden': 'true' }, h('span', { className: 'ocu-auto-thumb' })),
               h('span', { className: 'ocu-auto-copy' },
                 h('strong', null, t('autoUpdate')),
-                h('small', null, autoUpdate ? t('autoOn') : t('autoOff')),
+                h('small', null, autoSelf ? t('autoOn') : t('autoOff'), ' · ', t('autoUpdateScope')),
               )),
               h('button', {
                 type: 'button',
@@ -2845,7 +2917,7 @@ window.__ModuleLoader__.load({
             ),
           ),
 
-          autoUpdate ? h('div', { className: 'ocu-banner info ocu-auto-banner', role: 'note' },
+          autoSelf ? h('div', { className: 'ocu-banner info ocu-auto-banner', role: 'note' },
             h('span', { className: 'ocu-banner-icon' }, h(Glyph, { name: 'refresh', size: 16 })),
             h('div', null,
               h('strong', null, t('autoBannerTitle')),
@@ -3007,7 +3079,7 @@ window.__ModuleLoader__.load({
                   disabled: busy || selectableVisibleRows.length === 0,
                   title: t('selectFirstFiveHint'),
                   onClick: selectFive,
-                }, h(Glyph, { name: 'check', size: 14 }), t('selectFirstFive')),
+                }, h(Glyph, { name: 'check', size: 14 }), selectedCount > 0 ? t('selectFirstFiveMore') : t('selectFirstFive')),
                 selectedCount > 0 ? h('button', {
                   type: 'button',
                   className: 'ocu-link-btn',
@@ -3183,6 +3255,7 @@ window.__ModuleLoader__.load({
         pickFirstSelectableRows,
         canUninstallRow,
         AUTO_UPDATE_KEY,
+        pickSelfAutoCandidate,
         readAutoPreference,
         writeAutoPreference,
         extractEntries,

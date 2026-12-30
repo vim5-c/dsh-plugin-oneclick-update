@@ -510,6 +510,18 @@ test('auto-update preference round-trips and tolerates unavailable storage', () 
   assert.equal(I.writeAutoPreference({ setItem() { throw new Error('blocked') } }, true), false)
 })
 
+test('auto-update targets only this plugin itself and never other plugins', () => {
+  const self = { name: 'dsh-plugin-oneclick-update', status: 'update', target: '1.4.0', phase: null }
+  const other = { name: 'dsh-other', status: 'update', target: '2.0.0', phase: null }
+  assert.equal(I.pickSelfAutoCandidate([self, other]), '1.4.0')
+  assert.equal(I.pickSelfAutoCandidate([other]), null)
+  assert.equal(I.pickSelfAutoCandidate([{ ...self, status: 'latest', target: null }]), null)
+  assert.equal(I.pickSelfAutoCandidate([{ ...self, target: '' }]), null)
+  assert.equal(I.pickSelfAutoCandidate([{ ...self, phase: 'updating' }]), null)
+  assert.equal(I.pickSelfAutoCandidate([]), null)
+  assert.equal(I.pickSelfAutoCandidate(null), null)
+})
+
 test('enable/disable receipts localize, summarize and map to row state', () => {
   const row = I.mapBundleToRow({ name: 'dsh-demo', version: '1.0.0', installed: true, availability: 'profile' })
   assert.equal(row.switchPhase, null)
@@ -574,6 +586,29 @@ test('select-first-five follows the current row order and skips self or busy row
   assert.deepEqual(I.pickFirstSelectableRows([{ name: 'only' }, { name: 'self' }], 5, 'self'), ['only'])
   assert.deepEqual(I.pickFirstSelectableRows([], 5, 'self'), [])
   assert.deepEqual(I.pickFirstSelectableRows(rows, 0, 'dsh-plugin-oneclick-update'), [])
+})
+
+test('select-first-five continues with the next five rows when a selection already exists', () => {
+  const rows = [
+    { name: 'dsh-plugin-oneclick-update' },
+    { name: 'alpha' },
+    { name: 'busy-updating', phase: 'updating' },
+    { name: 'beta' },
+    { name: 'gamma' },
+    { name: 'delta' },
+    { name: 'epsilon' },
+    { name: 'zeta' },
+    { name: 'eta' },
+    { name: 'theta' },
+  ]
+  const first = I.pickFirstSelectableRows(rows, 5, 'dsh-plugin-oneclick-update')
+  assert.deepEqual(first, ['alpha', 'beta', 'gamma', 'delta', 'epsilon'])
+  const second = I.pickFirstSelectableRows(rows, 5, 'dsh-plugin-oneclick-update', new Set(first))
+  assert.deepEqual(second, ['zeta', 'eta', 'theta'])
+  const combined = new Set([...first, ...second])
+  assert.deepEqual([...I.pickFirstSelectableRows(rows, 5, 'dsh-plugin-oneclick-update', combined)], [])
+  assert.deepEqual(I.pickFirstSelectableRows(rows, 5, 'dsh-plugin-oneclick-update', ['alpha']), ['beta', 'gamma', 'delta', 'epsilon', 'zeta'])
+  assert.deepEqual(I.pickFirstSelectableRows(rows, 5, 'dsh-plugin-oneclick-update', []), first)
 })
 
 test('bundle rows keep native removable metadata and uninstall eligibility protects this plugin', () => {

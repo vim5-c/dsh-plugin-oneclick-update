@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Plugin One-Click Update",
-    "description": "Checks, updates, enables, disables or uninstalls installed plugins in one click, with automatic updates, a dedicated batch-settings mode, select-first-five in list order, npm and hosted Git sources, per-plugin progress, rollback feedback and restart guidance."
+    "description": "Checks, updates, enables, disables or uninstalls other installed plugins in one click, with a dedicated batch-settings mode, select-first-five in list order (repeatable), self auto-update for this plugin, npm and hosted Git sources, per-plugin progress, rollback feedback and restart guidance."
   }
 }

@@ -1,8 +1,8 @@
 {
   "name": "dsh-plugin-oneclick-update",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "type": "module",
-  "description": "一键检查、更新、启用、停用或卸载已安装的 DSH 插件：支持自动更新、专用批量设置、按列表顺序一键选五个，兼容 npm 及 GitHub、GitLab、Bitbucket 来源，逐项展示进度、回滚与本地插件指引。",
+  "description": "一键检查、更新、启用、停用或卸载已安装的其他 DSH 插件：支持专用批量设置、按列表顺序一键选五个（可连点续选）与本插件自动更新自己，兼容 npm 及 GitHub、GitLab、Bitbucket 来源，逐项展示进度、回滚与本地插件指引。",
   "author": "vim5-c",
   "license": "MIT",
   "icon": "icon.svg",
