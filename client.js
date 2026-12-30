@@ -16,14 +16,65 @@ window.__ModuleLoader__.load({
         nav: '插件一键更新',
         eyebrow: 'PLUGIN UPDATER',
         heroTitle: '插件一键更新',
-        heroSubtitle: '统一检查 npm 与 GitHub 来源的插件：npm 只升级兼容正式版，GitHub 按最新提交的 package.json 版本比较；一键批量更新，进度、回滚与重启提示一目了然。',
+        heroSubtitle: '一键更新、启用、停用或卸载已安装的 DSH 插件，支持自动更新与批量设置；兼容 npm、GitHub、GitLab、Bitbucket 等来源，进度、回滚与重启提示一目了然。',
+        autoUpdate: '自动更新',
+        autoOn: '已开启',
+        autoOff: '已关闭',
+        autoBannerTitle: '自动更新已开启',
+        autoBannerSub: '每次打开本页面，检查到可用更新后会自动开始。更新期间请停留在本页面；可随时关闭自动更新。',
+        autoSummaryPrefix: '自动更新：',
+        waitTitle: '正在更新，请耐心等待',
+        waitSub: '请停留在本页，不要跳转到对话框、关闭窗口或刷新页面；更新完成后再离开。',
+        selectAll: '全选当前列表',
+        clearSelection: '取消选择',
+        selectedCount: '已选 {count} 个',
+        selectPlugin: '选择 {name}',
+        batchSettings: '批量设置',
+        batchExit: '退出批量',
+        batchSettingsHint: '进入批量模式后显示每行勾选框和批量操作',
+        selectFirstFive: '一键选五个',
+        selectFirstFiveHint: '按当前列表的显示顺序，选中前 5 个可选插件',
+        selfHint: '为免更新或停用时界面被关闭，本插件请在「插件监管中心」操作。',
+        bulkUpdate: '更新选中 ({count})',
+        bulkEnable: '启用选中 ({count})',
+        bulkDisable: '停用选中 ({count})',
+        bulkUninstall: '卸载选中 ({count})',
+        bulkUninstallHint: '仅卸载可移除的已选插件；内置或受管理插件会自动跳过',
+        rowEnable: '启用',
+        rowDisable: '停用',
+        enabling: '启用中…',
+        disabling: '停用中…',
+        rowEnableAria: '启用 {name}',
+        rowDisableAria: '停用 {name}',
+        phaseEnabled: '已启用',
+        phaseDisabled: '已停用',
+        phaseEnabledRestart: '已启用，重启 DSH 后生效',
+        phaseDisabledRestart: '已停用，重启 DSH 后生效',
+        phaseEnabledOverridden: '已启用（当前配置可能覆盖生效状态）',
+        phaseDisabledOverridden: '已停用（当前配置可能覆盖生效状态）',
+        phaseToggleFailed: '操作未成功：{reason}',
+        phaseToggleNotEffective: '{action}未生效：当前状态没有改变，请前往插件监管中心查看。',
+        phaseRemoving: '正在卸载…',
+        phaseRemoved: '已卸载',
+        phaseRemoveRestart: '已卸载，重启 DSH 后完成清理',
+        phaseRemoveFailed: '卸载未成功：{reason}',
+        toggleEnableWord: '启用',
+        toggleDisableWord: '停用',
+        toggleProgressTitle: '正在{action} {name}',
+        toggleProgressCount: '第 {current} / {total} 个',
+        toggleProgressSub: '正在通过 DSH 原生插件管理逐个{action}，请保持 DSH 打开。',
+        toggleSummaryOk: '已{action} {succeeded} 个插件',
+        toggleSummaryPartial: '{action}完成：{succeeded} 个成功，{failed} 个失败',
+        toggleSummaryFailed: '{action}未成功：{failed} 个失败',
         refresh: '重新检查',
         primaryChecking: '正在检查更新…',
         primaryUpdate: '一键更新全部 ({count})',
+        primarySelfOnly: '仅本插件可更新（请在插件监管中心操作）',
         primaryLatest: '全部已是最新',
         primaryNoUpdates: '没有可更新项',
         primaryRetryLoad: '重新加载',
         primaryRunning: '更新中 {current}/{total}',
+        primaryRemoving: '卸载中 {current}/{total}',
         stopQueue: '停止后续',
         stopping: '将停止后续',
         statInstalled: '已安装插件',
@@ -64,12 +115,12 @@ window.__ModuleLoader__.load({
         reasonIncompatibleBare: '与当前 DSH 版本不兼容',
         reasonDeprecated: '跳过：v{version} 已被标记为弃用',
         reasonNotUpdatable: '此插件来自本地或自定义来源，暂时无法为它自动找到新版本。',
-        noticeGitUpdate: 'GitHub 最新提交 {sha} 的 package.json 版本为 v{version}，可升级。',
-        noticeGitLatest: '已核对 GitHub 最新提交 {sha}：package.json 版本为 v{version}，没有更高的正式版本。',
+        noticeGitUpdate: '{provider} 最新提交 {sha} 的 package.json 版本为 v{version}，可升级。',
+        noticeGitLatest: '已核对 {provider} 最新提交 {sha}：package.json 版本为 v{version}，没有更高的正式版本。',
         reasonLocalLink: '本地目录插件（link:）没有远端版本来源，无法自动更新；请在该目录更新代码（如 git pull）后重新安装。',
         reasonLocalTarball: '本地安装包（file:）没有远端版本来源，无法自动更新；请替换为新版 tgz 后重新安装。',
-        reasonGitUnsupported: '此 Git 来源暂不支持自动检查更新；目前支持 github:owner/repo 形式的来源。',
-        reasonGitPrerelease: '跳过：GitHub 最新提交 v{version} 是预发布版，只升级正式版。',
+        reasonGitUnsupported: '此 Git 来源暂不支持自动检查更新；目前支持 GitHub、GitLab、Bitbucket 的 owner/repo 形式来源。',
+        reasonGitPrerelease: '跳过：最新 Git 提交 v{version} 是预发布版，只升级正式版。',
         phaseUpdated: '已更新至 v{version}',
         phaseRestart: '已安装 v{version}，重启 DSH 后生效',
         phaseOverridden: '已更新至 v{version}（当前配置可能覆盖生效版本）',
@@ -91,16 +142,20 @@ window.__ModuleLoader__.load({
         errSourceNameMismatch: '仓库 package.json 的 name 与已安装插件不一致，已跳过该来源。',
         errSourceNotBundle: '仓库 package.json 未声明 dsh.bundle，不是可安装的 DSH 插件包。',
         errSourceBadVersion: '仓库 package.json 的 version 不是有效的 SemVer 版本。',
-        errSourceNoCommit: '无法读取 GitHub 仓库的最新提交。',
+        errSourceNoCommit: '无法读取 Git 仓库的最新提交。',
         errPendingBuilds: '新版包含尚未获批准的安装脚本。',
+        errNotRemovable: '该插件为内置或受管理插件，不能卸载。',
+        errManagementRequired: '该插件承担插件管理功能，不能停用或卸载。',
+        errStopProfile: '当前 DSH 未开启热重载，无法安全卸载正在运行的插件；请重启 DSH 后再试。',
+        errCancelled: '操作已取消。',
         errGeneric: '操作失败：{detail}',
         errUnknown: '未知错误',
-        restartBannerTitle: '有 {count} 个插件需要重启 DSH 后生效',
-        restartBannerSub: '文件已经更新完成，无需再次点击更新；重启 DSH 即可启用新版本。',
+        restartBannerTitle: '有 {count} 项插件变更需要重启 DSH 后生效',
+        restartBannerSub: '相关变更已写入，无需重复操作；重启 DSH 后生效。',
         progressTitle: '正在更新 {name}',
         progressCount: '第 {current} / {total} 个',
-        progressSub: '正在从 v{from} 升级到 v{to}，请保持 DSH 打开。',
-        progressSubGit: '正在将 GitHub 来源固定到 v{to} 的提交并重装升级；期间会短暂移除旧版，失败时自动恢复，请保持 DSH 打开。',
+        progressSub: '正在从 v{from} 升级到 v{to}，请停留在本页并保持 DSH 打开。',
+        progressSubGit: '正在将 Git 来源固定到 v{to} 的提交并重装升级；期间会短暂移除旧版，失败时自动恢复，请停留在本页并保持 DSH 打开。',
         progressStopNote: '已选择停止：当前插件处理完成后，将不再继续后面的更新。',
         progressNote: '更新由 DSH 原生插件管理器逐个执行，失败时会按管理器回执如实提示。',
         summaryOk: '本次更新完成：{succeeded} 个插件已升级',
@@ -108,6 +163,19 @@ window.__ModuleLoader__.load({
         summaryFailed: '本次更新未成功：{failed} 个失败',
         summaryStopped: '已停止后续更新：已完成 {completed}/{total} 个',
         summaryRestartPart: '，其中 {count} 个待重启生效',
+        removeWaitTitle: '正在卸载，请不要关闭 DSH',
+        removeWaitSub: '请停留在本页面，不要跳转到对话框、关闭窗口或刷新页面；等待卸载完成后再离开。',
+        removeProgressTitle: '正在卸载 {name}',
+        removeProgressSub: '正在通过 DSH 原生插件管理移除依赖；完成后若提示需要重启，请重启 DSH。',
+        removeConfirmTitle: '确认卸载 {count} 个插件？',
+        removeConfirmSub: '将按当前列表顺序逐个从当前 Profile 移除下列插件：',
+        removeConfirmWarn: '卸载会停用并移除插件依赖，可能需要重启 DSH 才能生效；插件自身的数据或配置不保证一并清除。确认后无法在本页面撤销。',
+        removeCancel: '取消',
+        removeConfirmAction: '确认卸载 ({count})',
+        removeListAria: '待卸载插件列表',
+        removeSummaryOk: '本次卸载完成：成功移除 {succeeded} 个插件',
+        removeSummaryPartial: '本次卸载完成：{succeeded} 个成功，{failed} 个失败',
+        removeSummaryFailed: '本次卸载未成功：{failed} 个失败',
         loadingBundles: '正在读取已安装插件…',
         loadErrorTitle: '无法加载插件列表',
         loadErrorSub: '请确认 DSH 的插件管理服务可用后重试。',
@@ -127,7 +195,7 @@ window.__ModuleLoader__.load({
         footerChecked: '检查时间：{time}',
         footerNever: '尚未完成检查',
         footerInstalled: '已安装 {count} 个',
-        footerPrivacy: '更新由 DSH 原生插件管理执行 · 本插件不改写配置、不执行自定义脚本',
+        footerPrivacy: '更新、启停与卸载由 DSH 原生插件管理执行 · 本插件不改写配置、不执行自定义脚本',
         errorBoundaryTitle: '插件界面遇到了一点问题',
         errorBoundarySub: '刷新页面或重新打开左侧栏入口即可重试。',
         reloadPage: '刷新页面',
@@ -137,14 +205,65 @@ window.__ModuleLoader__.load({
         nav: 'Plugin Updater',
         eyebrow: 'PLUGIN UPDATER',
         heroTitle: 'Plugin One-Click Update',
-        heroSubtitle: 'Check npm and GitHub plugin sources in one place: npm upgrades only to compatible stable releases, while GitHub compares the package.json version at the latest commit. Batch update with clear progress, rollback and restart guidance.',
+        heroSubtitle: 'Update, enable, disable or uninstall installed DSH plugins in one place, with auto-update and batch tools; supports npm, GitHub, GitLab and Bitbucket sources with clear progress, rollback and restart guidance.',
+        autoUpdate: 'Auto-update',
+        autoOn: 'On',
+        autoOff: 'Off',
+        autoBannerTitle: 'Auto-update is on',
+        autoBannerSub: 'Each time you open this page, available updates start automatically after the check. Stay on this page while updating; you can turn auto-update off at any time.',
+        autoSummaryPrefix: 'Auto-update: ',
+        waitTitle: 'Updating — please wait',
+        waitSub: 'Stay on this page. Do not switch to the chat, close the window, or refresh until the update finishes.',
+        selectAll: 'Select all shown',
+        clearSelection: 'Clear selection',
+        selectedCount: '{count} selected',
+        selectPlugin: 'Select {name}',
+        batchSettings: 'Batch actions',
+        batchExit: 'Exit batch',
+        batchSettingsHint: 'Show per-plugin checkboxes and batch actions',
+        selectFirstFive: 'Select 5',
+        selectFirstFiveHint: 'Select the first 5 selectable plugins in the current list order',
+        selfHint: 'To keep this UI from being closed during an update or disable action, manage this plugin in Plugin Manager.',
+        bulkUpdate: 'Update selected ({count})',
+        bulkEnable: 'Enable selected ({count})',
+        bulkDisable: 'Disable selected ({count})',
+        bulkUninstall: 'Uninstall selected ({count})',
+        bulkUninstallHint: 'Only removable selected plugins are uninstalled; built-in or managed plugins are skipped',
+        rowEnable: 'Enable',
+        rowDisable: 'Disable',
+        enabling: 'Enabling…',
+        disabling: 'Disabling…',
+        rowEnableAria: 'Enable {name}',
+        rowDisableAria: 'Disable {name}',
+        phaseEnabled: 'Enabled',
+        phaseDisabled: 'Disabled',
+        phaseEnabledRestart: 'Enabled. Restart DSH to activate it.',
+        phaseDisabledRestart: 'Disabled. Restart DSH for the change to take effect.',
+        phaseEnabledOverridden: 'Enabled (your configuration may override the active state).',
+        phaseDisabledOverridden: 'Disabled (your configuration may override the active state).',
+        phaseToggleFailed: 'Action failed: {reason}',
+        phaseToggleNotEffective: '{action} did not take effect: the state is unchanged. Check Plugin Manager.',
+        phaseRemoving: 'Uninstalling…',
+        phaseRemoved: 'Uninstalled',
+        phaseRemoveRestart: 'Uninstalled. Restart DSH to finish cleanup.',
+        phaseRemoveFailed: 'Uninstall failed: {reason}',
+        toggleEnableWord: 'Enable',
+        toggleDisableWord: 'Disable',
+        toggleProgressTitle: '{action} {name}',
+        toggleProgressCount: 'Item {current} of {total}',
+        toggleProgressSub: 'Applying {action} one by one through the native DSH Plugin Manager. Keep DSH open.',
+        toggleSummaryOk: '{action} finished: {succeeded} plugin(s)',
+        toggleSummaryPartial: '{action} finished: {succeeded} succeeded, {failed} failed',
+        toggleSummaryFailed: '{action} failed: {failed} failed',
         refresh: 'Check again',
         primaryChecking: 'Checking for updates…',
         primaryUpdate: 'Update all ({count})',
+        primarySelfOnly: 'Only this plugin can update (use Plugin Manager)',
         primaryLatest: 'Everything is up to date',
         primaryNoUpdates: 'Nothing to update',
         primaryRetryLoad: 'Reload',
         primaryRunning: 'Updating {current}/{total}',
+        primaryRemoving: 'Uninstalling {current}/{total}',
         stopQueue: 'Stop after current',
         stopping: 'Stopping after current',
         statInstalled: 'Installed plugins',
@@ -185,12 +304,12 @@ window.__ModuleLoader__.load({
         reasonIncompatibleBare: 'incompatible with this DSH version',
         reasonDeprecated: 'Skipped: v{version} is marked as deprecated',
         reasonNotUpdatable: 'This plugin comes from a local or custom source, so no newer version can be found for it automatically.',
-        noticeGitUpdate: 'The latest GitHub commit {sha} has package.json version v{version}, ready to upgrade.',
-        noticeGitLatest: 'Checked the latest GitHub commit {sha}: package.json is v{version}; no newer stable version yet.',
+        noticeGitUpdate: 'The latest {provider} commit {sha} has package.json version v{version}, ready to upgrade.',
+        noticeGitLatest: 'Checked the latest {provider} commit {sha}: package.json is v{version}; no newer stable version yet.',
         reasonLocalLink: 'Local directory plugins (link:) have no remote version source and cannot auto-update. Update the directory (for example git pull) and reinstall.',
         reasonLocalTarball: 'Local package plugins (file:) have no remote version source and cannot auto-update. Replace the tgz and reinstall.',
-        reasonGitUnsupported: 'This Git source is not checked automatically yet; github:owner/repo sources are supported.',
-        reasonGitPrerelease: 'Skipped: the latest GitHub commit is prerelease v{version}; only stable versions are upgraded.',
+        reasonGitUnsupported: 'This Git source is not checked automatically yet; GitHub, GitLab and Bitbucket owner/repo sources are supported.',
+        reasonGitPrerelease: 'Skipped: the latest Git commit is prerelease v{version}; only stable versions are upgraded.',
         phaseUpdated: 'Updated to v{version}',
         phaseRestart: 'v{version} installed. Restart DSH to activate it.',
         phaseOverridden: 'Updated to v{version} (your configuration may override the active version).',
@@ -212,16 +331,20 @@ window.__ModuleLoader__.load({
         errSourceNameMismatch: 'The repository package.json name does not match the installed plugin; this source was skipped.',
         errSourceNotBundle: 'The repository package.json does not declare dsh.bundle, so it is not an installable DSH plugin package.',
         errSourceBadVersion: 'The repository package.json version is not valid SemVer.',
-        errSourceNoCommit: 'Could not read the latest commit in the GitHub repository.',
+        errSourceNoCommit: 'Could not read the latest commit from the Git host.',
         errPendingBuilds: 'The new version contains install scripts that are not approved yet.',
+        errNotRemovable: 'This plugin is built in or managed and cannot be uninstalled.',
+        errManagementRequired: 'This plugin provides plugin management and cannot be disabled or uninstalled.',
+        errStopProfile: 'Hot reload is not available, so a running plugin cannot be safely uninstalled. Restart DSH and try again.',
+        errCancelled: 'The operation was cancelled.',
         errGeneric: 'Operation failed: {detail}',
         errUnknown: 'Unknown error',
-        restartBannerTitle: '{count} plugin(s) need a DSH restart to activate',
-        restartBannerSub: 'The files are already updated. No need to update again; restart DSH to use the new versions.',
+        restartBannerTitle: '{count} plugin change(s) need a DSH restart to take effect',
+        restartBannerSub: 'Changes are saved. No need to repeat the action; restart DSH for them to take effect.',
         progressTitle: 'Updating {name}',
         progressCount: 'Item {current} of {total}',
-        progressSub: 'Upgrading v{from} to v{to}. Keep DSH open.',
-        progressSubGit: 'Pinning the GitHub source to the v{to} commit and reinstalling. The old version is briefly removed and restored automatically if this fails; keep DSH open.',
+        progressSub: 'Upgrading v{from} to v{to}. Stay on this page and keep DSH open.',
+        progressSubGit: 'Pinning the Git source to the v{to} commit and reinstalling. The old version is briefly removed and restored automatically if this fails; stay on this page and keep DSH open.',
         progressStopNote: 'Stop requested: no further plugins will be updated after the current one finishes.',
         progressNote: 'Updates run one by one through the native DSH Plugin Manager. Failures follow its reported receipt.',
         summaryOk: 'Update run finished: {succeeded} plugin(s) upgraded',
@@ -229,6 +352,19 @@ window.__ModuleLoader__.load({
         summaryFailed: 'Update run failed: {failed} failed',
         summaryStopped: 'Stopped remaining updates: {completed}/{total} processed',
         summaryRestartPart: ', {count} waiting for a restart',
+        removeWaitTitle: 'Uninstalling — do not close DSH',
+        removeWaitSub: 'Stay on this page. Do not switch to the chat, close the window, or refresh until uninstall finishes.',
+        removeProgressTitle: 'Uninstalling {name}',
+        removeProgressSub: 'Removing the dependency through the native DSH Plugin Manager. If a restart is reported, restart DSH afterwards.',
+        removeConfirmTitle: 'Uninstall {count} plugin(s)?',
+        removeConfirmSub: 'These plugins will be removed from the current profile one by one in the current list order:',
+        removeConfirmWarn: 'Uninstalling disables the plugin and removes its dependency. A DSH restart may be required, and plugin data or settings are not guaranteed to be removed. This cannot be undone from this page.',
+        removeCancel: 'Cancel',
+        removeConfirmAction: 'Uninstall ({count})',
+        removeListAria: 'Plugins to uninstall',
+        removeSummaryOk: 'Uninstall finished: {succeeded} plugin(s) removed',
+        removeSummaryPartial: 'Uninstall finished: {succeeded} succeeded, {failed} failed',
+        removeSummaryFailed: 'Uninstall failed: {failed} failed',
         loadingBundles: 'Loading installed plugins…',
         loadErrorTitle: 'Could not load the plugin list',
         loadErrorSub: 'Make sure the DSH plugin management service is available, then try again.',
@@ -248,7 +384,7 @@ window.__ModuleLoader__.load({
         footerChecked: 'Checked: {time}',
         footerNever: 'Not checked yet',
         footerInstalled: '{count} installed',
-        footerPrivacy: 'Updates use native DSH Plugin Manager · this plugin never rewrites configs or runs custom scripts',
+        footerPrivacy: 'Update, enable/disable and uninstall actions use native DSH Plugin Manager · this plugin never rewrites configs or runs custom scripts',
         errorBoundaryTitle: 'Something went wrong in this panel',
         errorBoundarySub: 'Refresh the page or reopen the sidebar entry to retry.',
         reloadPage: 'Refresh page',
@@ -375,54 +511,121 @@ window.__ModuleLoader__.load({
       return sa < sb ? -1 : sa > sb ? 1 : 0
     }
 
-    // ---- GitHub and other bundle sources --------------------------------
+    // ---- Hosted Git and other bundle sources ----------------------------
 
     const GITHUB_SHA_RE = /^[0-9a-f]{40}$/i
     const GITHUB_COMMIT_SCAN_LIMIT = 20
+    const GIT_HOST_LABELS = { github: 'GitHub', gitlab: 'GitLab', bitbucket: 'Bitbucket' }
 
-    function parseGitHubSource(source) {
+    function gitHostOf(parsed) {
+      const host = parsed && typeof parsed.host === 'string' ? parsed.host.toLowerCase() : 'github'
+      return GIT_HOST_LABELS[host] ? host : 'github'
+    }
+
+    function gitHostLabel(parsed) {
+      return GIT_HOST_LABELS[gitHostOf(parsed)]
+    }
+
+    // Parses the widely used owner/repo shorthand for GitHub, GitLab and
+    // Bitbucket. GitLab subgroups and self-hosted Git remain unsupported on
+    // purpose: they are skipped with a clear notice rather than guessing a
+    // reinstall spec that the native DSH manager might reject.
+    function parseHostedGitSource(source) {
       const raw = typeof source === 'string' ? source.trim() : ''
-      const match = /^github:([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?(?:#([^&]+)(?:&path:(.+))?)?$/i.exec(raw)
+      const match = /^(github|gitlab|bitbucket):([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?(?:#([^&]+)(?:&path:(.+))?)?$/i.exec(raw)
       if (!match) return null
-      const owner = match[1]
-      const repo = match[2]
+      const host = match[1].toLowerCase()
+      const owner = match[2]
+      const repo = match[3]
       if (!owner || !repo) return null
       let sha = null
       let subPath = ''
-      if (match[3] !== undefined) {
-        if (!GITHUB_SHA_RE.test(match[3])) return null
-        sha = match[3].toLowerCase()
-      }
       if (match[4] !== undefined) {
+        if (!GITHUB_SHA_RE.test(match[4])) return null
+        sha = match[4].toLowerCase()
+      }
+      if (match[5] !== undefined) {
         if (!sha) return null
-        subPath = match[4].replace(/^\/+|\/+$/g, '')
+        subPath = match[5].replace(/^\/+|\/+$/g, '')
         if (!subPath || subPath.split('/').some((part) => !part || part === '.' || part === '..')) return null
       }
-      return { owner, repo, sha, path: subPath }
+      return { host, owner, repo, sha, path: subPath }
+    }
+
+    function parseGitHubSource(source) {
+      const parsed = parseHostedGitSource(source)
+      if (!parsed || parsed.host !== 'github') return null
+      return { owner: parsed.owner, repo: parsed.repo, sha: parsed.sha, path: parsed.path }
+    }
+
+    function gitPinnedSpec(parsed, sha) {
+      if (!parsed || !GITHUB_SHA_RE.test(String(sha || ''))) return ''
+      return gitHostOf(parsed) + ':' + parsed.owner + '/' + parsed.repo + '#' + String(sha).toLowerCase() + (parsed.path ? '&path:' + parsed.path : '')
     }
 
     function githubPinnedSpec(parsed, sha) {
-      if (!parsed || !GITHUB_SHA_RE.test(String(sha || ''))) return ''
-      return 'github:' + parsed.owner + '/' + parsed.repo + '#' + String(sha).toLowerCase() + (parsed.path ? '&path:' + parsed.path : '')
+      return gitPinnedSpec({ ...parsed, host: 'github' }, sha)
     }
 
-    function githubCommitsApiUrl(parsed, limit) {
+    function gitCommitsApiUrl(parsed, limit) {
+      const host = gitHostOf(parsed)
+      const perPage = String(limit || 1)
+      if (host === 'gitlab') {
+        const project = encodeURIComponent(parsed.owner + '/' + parsed.repo)
+        const url = new URL('https://gitlab.com/api/v4/projects/' + project + '/repository/commits')
+        url.searchParams.set('ref_name', 'HEAD')
+        url.searchParams.set('per_page', perPage)
+        if (parsed.path) url.searchParams.set('path', parsed.path)
+        return url.toString()
+      }
+      if (host === 'bitbucket') {
+        const url = new URL('https://api.bitbucket.org/2.0/repositories/' + encodeURIComponent(parsed.owner) + '/' + encodeURIComponent(parsed.repo) + '/commits')
+        url.searchParams.set('pagelen', perPage)
+        return url.toString()
+      }
       const url = new URL('https://api.github.com/repos/' + encodeURIComponent(parsed.owner) + '/' + encodeURIComponent(parsed.repo) + '/commits')
-      url.searchParams.set('per_page', String(limit || 1))
+      url.searchParams.set('per_page', perPage)
       if (parsed.path) url.searchParams.set('path', parsed.path)
       return url.toString()
     }
 
-    function githubPackageRawUrl(parsed, sha) {
+    function githubCommitsApiUrl(parsed, limit) {
+      return gitCommitsApiUrl({ ...parsed, host: 'github' }, limit)
+    }
+
+    function gitPackageRawUrl(parsed, sha) {
+      const host = gitHostOf(parsed)
+      const shaText = String(sha || '').toLowerCase()
       const encodedPath = parsed.path ? parsed.path.split('/').map(encodeURIComponent).join('/') + '/' : ''
-      return 'https://raw.githubusercontent.com/' + encodeURIComponent(parsed.owner) + '/' + encodeURIComponent(parsed.repo) + '/' + String(sha).toLowerCase() + '/' + encodedPath + 'package.json'
+      const owner = encodeURIComponent(parsed.owner)
+      const repo = encodeURIComponent(parsed.repo)
+      if (host === 'gitlab') return 'https://gitlab.com/' + owner + '/' + repo + '/-/raw/' + shaText + '/' + encodedPath + 'package.json'
+      if (host === 'bitbucket') return 'https://bitbucket.org/' + owner + '/' + repo + '/raw/' + shaText + '/' + encodedPath + 'package.json'
+      return 'https://raw.githubusercontent.com/' + owner + '/' + repo + '/' + shaText + '/' + encodedPath + 'package.json'
+    }
+
+    function githubPackageRawUrl(parsed, sha) {
+      return gitPackageRawUrl({ ...parsed, host: 'github' }, sha)
+    }
+
+    function extractCommitShas(host, data) {
+      if (host === 'bitbucket') {
+        const values = data && Array.isArray(data.values) ? data.values : []
+        return values.map((commit) => commit && typeof commit.hash === 'string' ? commit.hash.toLowerCase() : '')
+      }
+      const list = Array.isArray(data) ? data : []
+      return list.map((commit) => {
+        if (!commit) return ''
+        const ref = host === 'gitlab' ? commit.id : commit.sha
+        return typeof ref === 'string' ? ref.toLowerCase() : ''
+      })
     }
 
     function classifySource(source) {
       const raw = typeof source === 'string' ? source.trim() : ''
       if (!raw) return 'registry'
-      if (/^github:/i.test(raw)) {
-        const parsed = parseGitHubSource(raw)
+      if (/^(github|gitlab|bitbucket):/i.test(raw)) {
+        const parsed = parseHostedGitSource(raw)
         if (!parsed) return 'git-other'
         return parsed.sha ? 'git-pinned' : 'git-unpinned'
       }
@@ -442,7 +645,7 @@ window.__ModuleLoader__.load({
         error.code = 'github-unavailable'
         throw error
       }
-      const init = { headers: headers || { Accept: 'application/vnd.github+json' } }
+      const init = { headers: headers || { Accept: 'application/json' } }
       if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') init.signal = AbortSignal.timeout(CHECK_TIMEOUT_MS)
       const response = await fetchImpl(url, init)
       if (!response || response.ok !== true) {
@@ -458,7 +661,7 @@ window.__ModuleLoader__.load({
       try {
         return await response.json()
       } catch {
-        const error = new Error('invalid JSON response from GitHub')
+        const error = new Error('invalid JSON response from Git host')
         error.code = 'github-invalid-json'
         throw error
       }
@@ -477,23 +680,24 @@ window.__ModuleLoader__.load({
       return null
     }
 
-    // Compares the package version in the package.json at the latest GitHub
-    // commit with the installed version. Only stable, strictly newer versions
-    // are offered. No DSH configuration is read or written here.
-    async function checkGitHubUpdate(row, fetchImpl) {
+    // Compares the package.json version at the latest commit with the installed
+    // version for GitHub, GitLab and Bitbucket shorthand sources. Only stable,
+    // strictly newer versions are offered. No DSH configuration is touched.
+    async function checkGitUpdate(row, fetchImpl) {
       const sourceKind = row && row.sourceKind ? row.sourceKind : classifySource(row && row.source)
       if (sourceKind !== 'git-pinned' && sourceKind !== 'git-unpinned') {
         return skippedVerdictForSource(sourceKind) || { status: 'error', code: 'git-unsupported', detail: '' }
       }
-      const parsed = parseGitHubSource(row.source)
+      const parsed = parseHostedGitSource(row.source)
       if (!parsed || (sourceKind === 'git-pinned') !== Boolean(parsed.sha)) {
         return { status: 'skipped', code: 'git-unsupported' }
       }
-      const commits = await fetchJson(fetchImpl, githubCommitsApiUrl(parsed, 1))
-      const commit = Array.isArray(commits) && commits.length > 0 ? commits[0] : null
-      const sha = commit && typeof commit.sha === 'string' ? commit.sha.toLowerCase() : ''
-      if (!GITHUB_SHA_RE.test(sha)) throw codedGitHubError('github-no-commit', 'GitHub returned no commit SHA')
-      const pkg = await fetchJson(fetchImpl, githubPackageRawUrl(parsed, sha))
+      const host = gitHostOf(parsed)
+      const provider = gitHostLabel(parsed)
+      const commits = await fetchJson(fetchImpl, gitCommitsApiUrl(parsed, 1))
+      const sha = extractCommitShas(host, commits)[0] || ''
+      if (!GITHUB_SHA_RE.test(sha)) throw codedGitHubError('github-no-commit', provider + ' returned no commit SHA')
+      const pkg = await fetchJson(fetchImpl, gitPackageRawUrl(parsed, sha))
       if (!pkg || typeof pkg !== 'object' || Array.isArray(pkg)) {
         throw codedGitHubError('github-invalid-package', 'package.json is not an object')
       }
@@ -520,7 +724,7 @@ window.__ModuleLoader__.load({
           status: 'latest',
           latest: nextVersion,
           gitSha: sha,
-          notice: { key: 'noticeGitLatest', version: nextVersion, sha: shortSha(sha) },
+          notice: { key: 'noticeGitLatest', provider, version: nextVersion, sha: shortSha(sha) },
         }
       }
       const updateKind = sourceKind === 'git-pinned' ? 'git-native' : 'git-reinstall'
@@ -531,28 +735,32 @@ window.__ModuleLoader__.load({
         release: { version: nextVersion, git: true, sha },
         registry: null,
         updateKind,
-        gitSpec: githubPinnedSpec(parsed, sha),
+        gitSpec: gitPinnedSpec(parsed, sha),
         gitSha: sha,
-        notice: { key: 'noticeGitUpdate', version: nextVersion, sha: shortSha(sha) },
+        notice: { key: 'noticeGitUpdate', provider, version: nextVersion, sha: shortSha(sha) },
       }
     }
 
-    async function findGitHubRollbackSpec(row, parsed, fetchImpl) {
+    const checkGitHubUpdate = checkGitUpdate
+
+    async function findGitRollbackSpec(row, parsed, fetchImpl) {
       if (!parsed || !row || typeof row.version !== 'string') return null
-      const commits = await fetchJson(fetchImpl, githubCommitsApiUrl(parsed, GITHUB_COMMIT_SCAN_LIMIT))
-      if (!Array.isArray(commits)) return null
-      for (const commit of commits.slice(0, GITHUB_COMMIT_SCAN_LIMIT)) {
-        const sha = commit && typeof commit.sha === 'string' ? commit.sha.toLowerCase() : ''
+      const host = gitHostOf(parsed)
+      const commits = await fetchJson(fetchImpl, gitCommitsApiUrl(parsed, GITHUB_COMMIT_SCAN_LIMIT))
+      const shas = extractCommitShas(host, commits)
+      for (const sha of shas.slice(0, GITHUB_COMMIT_SCAN_LIMIT)) {
         if (!GITHUB_SHA_RE.test(sha)) continue
         try {
-          const pkg = await fetchJson(fetchImpl, githubPackageRawUrl(parsed, sha))
+          const pkg = await fetchJson(fetchImpl, gitPackageRawUrl(parsed, sha))
           if (pkg && pkg.name === row.name && pkg.version === row.version && pkg.dsh && pkg.dsh.bundle) {
-            return githubPinnedSpec(parsed, sha)
+            return gitPinnedSpec(parsed, sha)
           }
         } catch { /* keep looking for the previous release */ }
       }
       return null
     }
+
+    const findGitHubRollbackSpec = findGitRollbackSpec
 
     function evaluateListing(listing, currentVersion) {
       if (!listing || typeof listing !== 'object') {
@@ -735,6 +943,98 @@ window.__ModuleLoader__.load({
       return { result, restore, payload }
     }
 
+    function parseEnablePayload(raw) {
+      const parsed = parseUpdatePayload(raw)
+      const result = parsed.result || {}
+      const application = typeof result.application === 'string' ? result.application : ''
+      const pendingBuilds = Array.isArray(result.pendingBuilds) ? result.pendingBuilds : []
+      if (result.error) {
+        return { ok: false, application, changed: result.changed, error: result.error, pendingBuilds }
+      }
+      if (application === 'failed') {
+        return { ok: false, application, changed: result.changed, error: { code: 'operation-failed', message: '' }, pendingBuilds }
+      }
+      if (pendingBuilds.length > 0) {
+        return { ok: false, application, changed: result.changed, error: { code: 'pending-builds', detail: '' }, pendingBuilds }
+      }
+      return {
+        ok: true,
+        application,
+        changed: result.changed,
+        restart: application === 'restart-required',
+        overridden: application === 'overridden',
+        pendingBuilds,
+      }
+    }
+
+    function parseRemovePayload(raw) {
+      const parsed = parseUpdatePayload(raw)
+      const result = parsed.result || {}
+      const application = typeof result.application === 'string' ? result.application : ''
+      if (result.error) {
+        return { ok: false, application, changed: result.changed, error: result.error }
+      }
+      if (application === 'applied' || application === 'restart-required' || application === 'overridden') {
+        return {
+          ok: true,
+          application,
+          changed: result.changed,
+          restart: application === 'restart-required',
+          overridden: application === 'overridden',
+        }
+      }
+      const error = application === 'cancelled'
+        ? { code: 'cancelled', message: '' }
+        : { code: 'operation-failed', message: application || (result.changed === false ? 'no change' : 'remove not applied') }
+      return { ok: false, application, changed: result.changed, error }
+    }
+
+    function pickFirstSelectableRows(rows, limit = 5, selfName = PACKAGE) {
+      const names = []
+      if (!Array.isArray(rows) || typeof limit !== 'number' || !(limit > 0)) return names
+      for (const row of rows) {
+        if (!row || typeof row.name !== 'string' || !row.name) continue
+        if (row.name === selfName || row.phase === 'updating' || row.phase === 'removing' || row.phase === 'removed' || row.switchPhase) continue
+        if (names.includes(row.name)) continue
+        names.push(row.name)
+        if (names.length >= limit) break
+      }
+      return names
+    }
+
+    function canUninstallRow(row, selfName = PACKAGE) {
+      return Boolean(row && typeof row.name === 'string' && row.name && row.name !== selfName && row.removable === true)
+    }
+
+    const AUTO_UPDATE_KEY = 'dsh-plugin-oneclick-update.auto-update'
+
+    function browserAutoStorage() {
+      try {
+        return typeof window !== 'undefined' ? window.localStorage : null
+      } catch {
+        return null
+      }
+    }
+
+    function readAutoPreference(storage) {
+      try {
+        return Boolean(storage && storage.getItem(AUTO_UPDATE_KEY) === '1')
+      } catch {
+        return false
+      }
+    }
+
+    function writeAutoPreference(storage, enabled) {
+      try {
+        if (!storage) return false
+        if (enabled) storage.setItem(AUTO_UPDATE_KEY, '1')
+        else storage.removeItem(AUTO_UPDATE_KEY)
+        return true
+      } catch {
+        return false
+      }
+    }
+
     function mapBundleToRow(bundle) {
       if (!bundle || typeof bundle !== 'object') return null
       if (bundle.installed !== true || bundle.availability !== 'profile') return null
@@ -746,6 +1046,8 @@ window.__ModuleLoader__.load({
         description: typeof bundle.description === 'string' ? bundle.description : '',
         version: String(bundle.version ?? ''),
         enabled: bundle.enabled !== false,
+        removable: bundle.removable === true,
+        readOnlyReason: typeof bundle.readOnlyReason === 'string' ? bundle.readOnlyReason : null,
         source,
         sourceKind: classifySource(source),
         status: 'pending',
@@ -758,6 +1060,8 @@ window.__ModuleLoader__.load({
         gitSha: null,
         error: null,
         notice: null,
+        switchPhase: null,
+        enableNotice: null,
       }
     }
 
@@ -772,7 +1076,9 @@ window.__ModuleLoader__.load({
         if (error.error && typeof error.error === 'object') {
           if (!code && typeof error.error.code === 'string') code = error.error.code
           if (!detail && typeof error.error.message === 'string') detail = error.error.message
+          if (!detail && typeof error.error.diagnostic === 'string') detail = error.error.diagnostic
         }
+        if (!detail && typeof error.diagnostic === 'string') detail = error.diagnostic
         if (!code && typeof error.name === 'string' && error.name !== 'Error') code = error.name
         return { code: code || 'operation-failed', detail }
       }
@@ -815,6 +1121,10 @@ window.__ModuleLoader__.load({
         'github-invalid-version': 'errSourceBadVersion',
         'github-no-commit': 'errSourceNoCommit',
         'pending-builds': 'errPendingBuilds',
+        'not-removable': 'errNotRemovable',
+        'management-required': 'errManagementRequired',
+        'stop-profile': 'errStopProfile',
+        cancelled: 'errCancelled',
       }
       if (map[code]) return t(map[code])
       const detail = errorDetailOf(error)
@@ -876,9 +1186,9 @@ window.__ModuleLoader__.load({
         case 'reasonNotUpdatable':
           return { tone: 'gray', text: t('reasonNotUpdatable') }
         case 'noticeGitUpdate':
-          return { tone: 'blue', text: t('noticeGitUpdate', { version: n.version, sha: n.sha }) }
+          return { tone: 'blue', text: t('noticeGitUpdate', { provider: n.provider || 'GitHub', version: n.version, sha: n.sha }) }
         case 'noticeGitLatest':
-          return { tone: 'green', text: t('noticeGitLatest', { version: n.version, sha: n.sha }) }
+          return { tone: 'green', text: t('noticeGitLatest', { provider: n.provider || 'GitHub', version: n.version, sha: n.sha }) }
         case 'reasonLocalLink':
           return { tone: 'gray', text: t('reasonLocalLink') }
         case 'reasonLocalTarball':
@@ -905,12 +1215,40 @@ window.__ModuleLoader__.load({
           return { tone: 'red', text: t('phaseNotEffective', { version: n.version }) }
         case 'phaseFailed':
           return { tone: 'red', text: t('phaseFailed', { reason: describeError(n.error, t) }) }
+        case 'phaseEnabled':
+          return { tone: 'green', text: t('phaseEnabled') }
+        case 'phaseDisabled':
+          return { tone: 'green', text: t('phaseDisabled') }
+        case 'phaseEnabledRestart':
+          return { tone: 'amber', text: t('phaseEnabledRestart') }
+        case 'phaseDisabledRestart':
+          return { tone: 'amber', text: t('phaseDisabledRestart') }
+        case 'phaseEnabledOverridden':
+          return { tone: 'amber', text: t('phaseEnabledOverridden') }
+        case 'phaseDisabledOverridden':
+          return { tone: 'amber', text: t('phaseDisabledOverridden') }
+        case 'phaseToggleFailed':
+          return { tone: 'red', text: t('phaseToggleFailed', { reason: describeError(n.error, t) }) }
+        case 'phaseToggleNotEffective':
+          return { tone: 'red', text: t('phaseToggleNotEffective', { action: t(n.attempted ? 'toggleEnableWord' : 'toggleDisableWord') }) }
+        case 'phaseRemoving':
+          return { tone: 'blue', text: t('phaseRemoving') }
+        case 'phaseRemoved':
+          return { tone: 'green', text: t('phaseRemoved') }
+        case 'phaseRemoveRestart':
+          return { tone: 'amber', text: t('phaseRemoveRestart') }
+        case 'phaseRemoveFailed':
+          return { tone: 'red', text: t('phaseRemoveFailed', { reason: describeError(n.error, t) }) }
         default:
           return null
       }
     }
 
     function rowStatusMeta(row, t, restartSet) {
+      if (row.switchPhase === 'enabling') return { label: t('enabling'), tone: 'blue', spin: true }
+      if (row.switchPhase === 'disabling') return { label: t('disabling'), tone: 'blue', spin: true }
+      if (row.phase === 'removing') return { label: t('phaseRemoving'), tone: 'blue', spin: true }
+      if (row.phase === 'removed') return { label: t('phaseRemoved'), tone: 'green' }
       if (row.phase === 'updating') return { label: t('statusUpdating'), tone: 'blue', spin: true }
       if (row.status === 'update' && row.phase === 'failed') return { label: t('statusFailed'), tone: 'red' }
       if (restartSet && restartSet.has(row.name) && row.status === 'latest') return { label: t('statusRestart'), tone: 'amber' }
@@ -936,7 +1274,29 @@ window.__ModuleLoader__.load({
       else if (run.failed > 0) text = t('summaryFailed', { failed: run.failed })
       else text = t('summaryOk', { succeeded: run.succeeded })
       if (!run.stopped && run.restart > 0) text += t('summaryRestartPart', { count: run.restart })
+      if (run.automatic) text = t('autoSummaryPrefix') + text
       return { tone: run.failed > 0 ? 'bad' : run.stopped ? 'warn' : 'ok', text }
+    }
+
+    function summarizeToggleRun(run, t) {
+      if (!run) return null
+      const action = t(run.enabled ? 'toggleEnableWord' : 'toggleDisableWord')
+      let text
+      if (run.failed > 0 && run.succeeded > 0) text = t('toggleSummaryPartial', { action, succeeded: run.succeeded, failed: run.failed })
+      else if (run.failed > 0) text = t('toggleSummaryFailed', { action, failed: run.failed })
+      else text = t('toggleSummaryOk', { action, succeeded: run.succeeded })
+      if (run.restart > 0) text += t('summaryRestartPart', { count: run.restart })
+      return { tone: run.failed > 0 ? 'bad' : 'ok', text }
+    }
+
+    function summarizeRemoveRun(run, t) {
+      if (!run) return null
+      let text
+      if (run.failed > 0 && run.succeeded > 0) text = t('removeSummaryPartial', { succeeded: run.succeeded, failed: run.failed })
+      else if (run.failed > 0) text = t('removeSummaryFailed', { failed: run.failed })
+      else text = t('removeSummaryOk', { succeeded: run.succeeded })
+      if (run.restart > 0) text += t('summaryRestartPart', { count: run.restart })
+      return { tone: run.failed > 0 ? 'bad' : 'ok', text }
     }
 
     function restoreSucceeded(restore) {
@@ -994,6 +1354,21 @@ window.__ModuleLoader__.load({
       arrowRight: [
         ['path', { d: 'M4 12h15' }],
         ['path', { d: 'm13 6 6 6-6 6' }],
+      ],
+      settings: [
+        ['path', { d: 'M4 7h7' }],
+        ['path', { d: 'M15 7h5' }],
+        ['circle', { cx: 13, cy: 7, r: 2 }],
+        ['path', { d: 'M4 17h3' }],
+        ['path', { d: 'M11 17h9' }],
+        ['circle', { cx: 9, cy: 17, r: 2 }],
+      ],
+      trash: [
+        ['path', { d: 'M4 7h16' }],
+        ['path', { d: 'M9 7V4h6v3' }],
+        ['path', { d: 'm6 7 1 13h10l1-13' }],
+        ['path', { d: 'M10 11v5' }],
+        ['path', { d: 'M14 11v5' }],
       ],
     }
 
@@ -1135,7 +1510,37 @@ window.__ModuleLoader__.load({
   border-color: color-mix(in srgb, var(--ocu-accent) 24%, var(--ocu-border));
 }
 .ocu-btn.soft:hover:not(:disabled) { background: color-mix(in srgb, var(--ocu-accent) 14%, var(--ocu-surface)); border-color: color-mix(in srgb, var(--ocu-accent) 42%, var(--ocu-border)); }
+.ocu-btn.danger {
+  color: var(--ocu-red);
+  background: color-mix(in srgb, var(--ocu-red) 8%, var(--ocu-surface));
+  border-color: color-mix(in srgb, var(--ocu-red) 30%, var(--ocu-border));
+}
+.ocu-btn.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--ocu-red) 14%, var(--ocu-surface)); border-color: color-mix(in srgb, var(--ocu-red) 48%, var(--ocu-border)); }
 .ocu-btn.small { min-height: 32px; padding: 5px 12px; border-radius: 9px; font-size: 12px; }
+.ocu-auto {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 5px 11px;
+  border-radius: 11px; border: 1px solid var(--ocu-border); background: var(--ocu-surface); color: var(--ocu-text);
+  font: inherit; cursor: pointer; user-select: none;
+  transition: background 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+}
+.ocu-auto:hover:not(:disabled) { background: var(--ocu-soft); border-color: color-mix(in srgb, var(--ocu-accent) 32%, var(--ocu-border)); }
+.ocu-auto:disabled { opacity: 0.55; cursor: not-allowed; }
+.ocu-auto:focus-visible, .ocu-check:focus-visible, .ocu-link-btn:focus-visible { outline: 2px solid var(--ocu-accent); outline-offset: 2px; }
+.ocu-auto-track {
+  position: relative; width: 30px; height: 17px; flex-shrink: 0; border-radius: 99px;
+  background: color-mix(in srgb, var(--ocu-muted) 22%, var(--ocu-soft)); transition: background 0.18s ease;
+}
+.ocu-auto-thumb {
+  position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(20, 35, 70, 0.28); transition: transform 0.18s ease;
+}
+.ocu-auto.on { border-color: color-mix(in srgb, var(--ocu-accent) 30%, var(--ocu-border)); background: color-mix(in srgb, var(--ocu-accent) 7%, var(--ocu-surface)); }
+.ocu-auto.on .ocu-auto-track { background: var(--ocu-accent); }
+.ocu-auto.on .ocu-auto-thumb { transform: translateX(13px); }
+.ocu-auto-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; line-height: 1.15; }
+.ocu-auto-copy strong { font-size: 12px; font-weight: 680; }
+.ocu-auto-copy small { color: var(--ocu-muted); font-size: 10.5px; font-weight: 550; }
+.ocu-auto.on .ocu-auto-copy small { color: var(--ocu-accent); }
 .ocu-spinner {
   display: inline-block; width: 13px; height: 13px; flex-shrink: 0;
   border-radius: 50%; border: 2px solid color-mix(in srgb, currentColor 24%, transparent);
@@ -1172,6 +1577,19 @@ window.__ModuleLoader__.load({
 .ocu-banner.ok { --tone: var(--ocu-green); --tone-bg: color-mix(in srgb, var(--ocu-green) 12%, transparent); }
 .ocu-banner.warn { --tone: var(--ocu-amber); --tone-bg: color-mix(in srgb, var(--ocu-amber) 13%, transparent); }
 .ocu-banner.bad { --tone: var(--ocu-red); --tone-bg: color-mix(in srgb, var(--ocu-red) 11%, transparent); }
+.ocu-banner.info { --tone: var(--ocu-accent); --tone-bg: color-mix(in srgb, var(--ocu-accent) 11%, transparent); }
+.ocu-wait {
+  display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--ocu-amber) 32%, var(--ocu-border)); border-radius: 11px;
+  background: color-mix(in srgb, var(--ocu-amber) 10%, var(--ocu-surface));
+}
+.ocu-wait-icon {
+  width: 30px; height: 30px; flex-shrink: 0; display: grid; place-items: center; border-radius: 9px;
+  color: var(--ocu-amber); background: color-mix(in srgb, var(--ocu-amber) 15%, transparent);
+}
+.ocu-wait-copy { min-width: 0; }
+.ocu-wait-copy strong { display: block; color: var(--ocu-text); font-size: 13px; font-weight: 720; line-height: 1.5; }
+.ocu-wait-copy p { margin: 2px 0 0; color: var(--ocu-muted); font-size: 12px; line-height: 1.55; }
 .ocu-progress {
   margin-bottom: 14px; padding: 15px 18px; border-radius: 16px;
   border: 1px solid color-mix(in srgb, var(--ocu-accent) 22%, var(--ocu-border));
@@ -1196,6 +1614,8 @@ window.__ModuleLoader__.load({
   padding: 13px 18px; border-bottom: 1px solid var(--ocu-border);
   background: linear-gradient(180deg, color-mix(in srgb, var(--ocu-soft) 60%, transparent), transparent);
 }
+.ocu-toolbar-right { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
+.ocu-batch-toggle { flex-shrink: 0; }
 .ocu-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
 .ocu-tab {
   display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border: 0; border-radius: 9px;
@@ -1216,12 +1636,33 @@ window.__ModuleLoader__.load({
   background: transparent; color: var(--ocu-text); font: inherit; font-size: 12.5px; line-height: 1.4; box-shadow: none;
 }
 .ocu-root .ocu-search input::placeholder { color: var(--ocu-muted); opacity: 0.82; }
+.ocu-batch {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+  padding: 9px 18px; border-bottom: 1px solid var(--ocu-border);
+  background: color-mix(in srgb, var(--ocu-soft) 42%, transparent);
+}
+.ocu-batch-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
+.ocu-check-label { display: inline-flex; align-items: center; gap: 7px; color: var(--ocu-text); font-size: 12.5px; font-weight: 600; cursor: pointer; user-select: none; }
+.ocu-check { width: 16px; height: 16px; margin: 0; flex-shrink: 0; accent-color: var(--ocu-accent); cursor: pointer; }
+.ocu-check:disabled { opacity: 0.45; cursor: not-allowed; }
+.ocu-batch-count { color: var(--ocu-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.ocu-link-btn {
+  padding: 2px 4px; border: 0; border-radius: 6px; background: transparent;
+  color: var(--ocu-accent); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.ocu-link-btn:hover:not(:disabled) { text-decoration: underline; }
+.ocu-link-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.ocu-batch-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.ocu-batch-actions .ocu-btn { min-height: 30px; padding: 4px 10px; font-size: 11.5px; border-radius: 8px; }
 .ocu-list { display: flex; flex-direction: column; }
 .ocu-row {
-  display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; gap: 14px; align-items: center;
+  display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; gap: 12px; align-items: center;
   padding: 16px 20px; border-bottom: 1px solid color-mix(in srgb, var(--ocu-border) 72%, transparent);
   transition: background 0.16s ease; animation: ocu-fade 0.22s ease both;
 }
+.ocu-row-batch { grid-template-columns: 22px 42px minmax(0, 1fr) auto; }
+.ocu-select { display: grid; place-items: center; width: 22px; height: 42px; cursor: pointer; }
+.ocu-select .ocu-check:disabled { cursor: not-allowed; }
 .ocu-row:last-child { border-bottom: 0; }
 .ocu-row:hover { background: color-mix(in srgb, var(--ocu-soft) 55%, transparent); }
 .ocu-avatar {
@@ -1252,7 +1693,8 @@ window.__ModuleLoader__.load({
 .ocu-ver-new { padding: 2px 7px; border-radius: 7px; color: var(--ocu-accent); font-weight: 720; background: color-mix(in srgb, var(--ocu-accent) 9%, transparent); }
 .ocu-ver-current { color: var(--ocu-muted); }
 .ocu-ver-done { color: var(--ocu-green); font-weight: 650; }
-.ocu-row-action { min-width: 58px; display: flex; justify-content: flex-end; }
+.ocu-row-action { min-width: 58px; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 7px; }
+.ocu-toggle { white-space: nowrap; }
 .ocu-done { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; color: var(--ocu-green); background: color-mix(in srgb, var(--ocu-green) 11%, transparent); }
 .ocu-muted-mark { color: var(--ocu-muted); opacity: 0.55; }
 .ocu-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 46px 24px 50px; }
@@ -1260,9 +1702,10 @@ window.__ModuleLoader__.load({
 .ocu-empty h3 { margin: 0; font-size: 15px; font-weight: 680; }
 .ocu-empty p { margin: 5px 0 0; max-width: 380px; color: var(--ocu-muted); font-size: 12.5px; line-height: 1.65; }
 .ocu-empty .ocu-btn { margin-top: 14px; }
-.ocu-skeleton-row { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 18px 20px; border-bottom: 1px solid color-mix(in srgb, var(--ocu-border) 62%, transparent); }
+.ocu-skeleton-row { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 18px 20px; border-bottom: 1px solid color-mix(in srgb, var(--ocu-border) 62%, transparent); }
 .ocu-skeleton-row:last-child { border-bottom: 0; }
 .ocu-skel { border-radius: 8px; background: linear-gradient(90deg, var(--ocu-soft) 20%, color-mix(in srgb, var(--ocu-soft) 50%, var(--ocu-border)) 40%, var(--ocu-soft) 60%); background-size: 220% 100%; animation: ocu-wave 1.4s linear infinite; }
+.ocu-skel.check { width: 16px; height: 16px; border-radius: 4px; justify-self: center; }
 .ocu-skel.avatar { width: 42px; height: 42px; border-radius: 13px; }
 .ocu-skel.line { height: 11px; margin: 6px 0; }
 .ocu-skel.w40 { width: 40%; } .ocu-skel.w70 { width: 70%; } .ocu-skel.w90 { width: 90%; } .ocu-skel.pill { width: 80px; height: 26px; border-radius: 9px; }
@@ -1272,6 +1715,41 @@ window.__ModuleLoader__.load({
 .ocu-fallback-card { max-width: 420px; padding: 26px; text-align: center; border: 1px solid var(--ocu-border); border-radius: 18px; background: var(--ocu-surface); }
 .ocu-fallback-card h2 { margin: 0 0 6px; font-size: 17px; }
 .ocu-fallback-card p { margin: 0 0 16px; color: var(--ocu-muted); font-size: 13px; }
+.ocu-modal-backdrop {
+  position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 24px;
+  background: rgba(7, 10, 18, 0.6); backdrop-filter: blur(6px);
+  animation: ocu-fade 0.16s ease both;
+}
+.ocu-modal {
+  width: min(520px, 100%); max-height: calc(100vh - 48px); overflow: auto; padding: 22px;
+  border: 1px solid var(--ocu-border); border-radius: 20px;
+  background: var(--ocu-surface); color: var(--ocu-text);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.36);
+}
+.ocu-modal-head { display: flex; align-items: flex-start; gap: 13px; margin-bottom: 16px; }
+.ocu-modal-icon {
+  width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; border-radius: 13px;
+  color: var(--ocu-red); background: color-mix(in srgb, var(--ocu-red) 11%, transparent);
+}
+.ocu-modal-head h2 { margin: 0; font-size: 17px; font-weight: 720; line-height: 1.4; overflow-wrap: anywhere; }
+.ocu-modal-head p { margin: 4px 0 0; color: var(--ocu-muted); font-size: 12.5px; line-height: 1.6; }
+.ocu-modal-list { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow: auto; }
+.ocu-modal-list li {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px;
+  border: 1px solid var(--ocu-border); border-radius: 11px; background: var(--ocu-soft);
+}
+.ocu-modal-name { display: flex; flex-direction: column; min-width: 0; }
+.ocu-modal-name strong { font-size: 13px; font-weight: 650; line-height: 1.45; overflow-wrap: anywhere; }
+.ocu-modal-name .ocu-pkg { margin-top: 2px; font-size: 11px; }
+.ocu-modal-ver { flex-shrink: 0; color: var(--ocu-muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.ocu-modal-warn {
+  display: flex; align-items: flex-start; gap: 8px; padding: 11px 12px; border-radius: 11px;
+  border: 1px solid color-mix(in srgb, var(--ocu-red) 26%, var(--ocu-border));
+  background: color-mix(in srgb, var(--ocu-red) 8%, var(--ocu-surface)); color: var(--ocu-red);
+  font-size: 12px; line-height: 1.6;
+}
+.ocu-modal-warn .ocu-glyph { flex-shrink: 0; margin-top: 2px; }
+.ocu-modal-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 @keyframes ocu-spin { to { transform: rotate(360deg); } }
 @keyframes ocu-shimmer { to { transform: translateX(100%); } }
 @keyframes ocu-wave { 0% { background-position: 220% 0; } 100% { background-position: -220% 0; } }
@@ -1285,16 +1763,24 @@ window.__ModuleLoader__.load({
   .ocu-actions { width: 100%; }
   .ocu-actions .ocu-btn.primary { flex: 1; }
   .ocu-row { grid-template-columns: 38px minmax(0, 1fr); padding: 15px 16px; gap: 11px; }
+  .ocu-row-batch { grid-template-columns: 20px 38px minmax(0, 1fr); }
+  .ocu-select { width: 20px; height: 38px; }
   .ocu-avatar { width: 38px; height: 38px; border-radius: 12px; }
   .ocu-side { grid-column: 2 / -1; width: 100%; justify-content: space-between; align-items: center; gap: 10px; }
+  .ocu-row-batch .ocu-side { grid-column: 3 / -1; }
   .ocu-row-action { min-width: 0; }
   .ocu-skeleton-row { grid-template-columns: 38px minmax(0, 1fr); padding: 16px; }
   .ocu-skel.avatar { width: 38px; height: 38px; }
   .ocu-skeleton-row .ocu-skel.pill { display: none; }
   .ocu-toolbar { padding: 11px 13px; }
-  .ocu-search { flex: 1 1 100%; min-width: 0; }
+  .ocu-batch { padding: 9px 13px; }
+  .ocu-toolbar-right { width: 100%; flex-wrap: nowrap; }
+  .ocu-search { flex: 1 1 auto; min-width: 0; }
   .ocu-title h1 { font-size: 23px; }
   .ocu-foot { flex-direction: column; gap: 4px; }
+  .ocu-modal-backdrop { padding: 14px; }
+  .ocu-modal { padding: 18px; border-radius: 17px; }
+  .ocu-modal-actions .ocu-btn { flex: 1; }
 }
 @media (max-width: 430px) {
   .ocu-stats { gap: 9px; }
@@ -1327,6 +1813,7 @@ window.__ModuleLoader__.load({
     function SkeletonList({ label }) {
       return h('div', { className: 'ocu-list', 'aria-label': label, 'aria-busy': 'true' },
         Array.from({ length: 5 }, (_, index) => h('div', { key: index, className: 'ocu-skeleton-row' },
+          h('div', { className: 'ocu-skel check' }),
           h('div', { className: 'ocu-skel avatar' }),
           h('div', null,
             h('div', { className: 'ocu-skel line w40' }),
@@ -1338,13 +1825,21 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function PluginRow({ row, t, busy, onUpdate, onCheck, restartSet }) {
+    function PluginRow({ row, t, busy, onUpdate, onCheck, restartSet, selected = false, onSelect, onToggleEnabled, batchMode = false }) {
       const meta = rowStatusMeta(row, t, restartSet)
       const notice = noticeFor(row, t)
+      const toggleNotice = row.enableNotice ? noticeFor({ notice: row.enableNotice }, t) : null
       const title = displayNameOf(row)
       const palette = PALETTES[hueOf(row.name) % PALETTES.length]
       const showNew = row.status === 'update' && row.target
       const isDoneVersion = row.status === 'updated' || row.status === 'restart'
+      const isSelf = row.name === PACKAGE
+      const updating = row.phase === 'updating'
+      const removing = row.phase === 'removing'
+      const switchPhase = row.switchPhase || null
+      const switchBusy = switchPhase === 'enabling' || switchPhase === 'disabling'
+      const rowBusy = busy || updating || removing || switchBusy
+      const selectionDisabled = rowBusy || isSelf
       const versionNode = showNew
         ? h(React.Fragment, null,
             h('span', { className: 'ocu-ver-old' }, 'v' + row.version),
@@ -1355,12 +1850,12 @@ window.__ModuleLoader__.load({
 
       let action = null
       if (row.status === 'update') {
-        const updating = row.phase === 'updating'
         action = h('button', {
           type: 'button',
           className: 'ocu-btn soft small',
-          disabled: busy || updating,
+          disabled: rowBusy || isSelf,
           onClick: () => onUpdate(row.name),
+          title: isSelf ? t('selfHint') : undefined,
           'aria-label': (row.phase === 'failed' ? t('rowRetry') : t('rowUpdate')) + ' ' + title,
         }, updating ? h('span', { className: 'ocu-spinner' }) : h(Glyph, { name: 'download', size: 14 }),
         updating ? t('statusUpdating') : (row.phase === 'failed' ? t('rowRetry') : t('rowUpdate')))
@@ -1378,7 +1873,31 @@ window.__ModuleLoader__.load({
         action = h('span', { className: 'ocu-muted-mark', 'aria-hidden': 'true' }, '—')
       }
 
-      return h('article', { className: 'ocu-row', 'aria-label': title + ' v' + row.version },
+      const toggleLabel = switchPhase === 'enabling' ? t('enabling')
+        : switchPhase === 'disabling' ? t('disabling')
+          : row.enabled ? t('rowDisable') : t('rowEnable')
+      const toggleButton = h('button', {
+        type: 'button',
+        className: 'ocu-btn small ocu-toggle' + (row.enabled ? '' : ' soft'),
+        disabled: rowBusy || isSelf,
+        onClick: () => onToggleEnabled(row),
+        title: isSelf ? t('selfHint') : undefined,
+        'aria-label': (row.enabled ? t('rowDisableAria', { name: title }) : t('rowEnableAria', { name: title })),
+      }, switchBusy ? h('span', { className: 'ocu-spinner' }) : null, toggleLabel)
+
+      return h('article', { className: 'ocu-row' + (batchMode ? ' ocu-row-batch' : ''), 'aria-label': title + ' v' + row.version },
+        batchMode
+          ? h('label', { className: 'ocu-select', title: isSelf ? t('selfHint') : undefined },
+              h('input', {
+                type: 'checkbox',
+                className: 'ocu-check',
+                checked: selected,
+                disabled: selectionDisabled,
+                onChange: (event) => { if (typeof onSelect === 'function') onSelect(row.name, event.target.checked) },
+                'aria-label': t('selectPlugin', { name: title }),
+              }),
+            )
+          : null,
         h('div', { className: 'ocu-avatar', style: { background: palette }, 'aria-hidden': 'true' }, avatarLetter(row)),
         h('div', { className: 'ocu-main' },
           h('div', { className: 'ocu-name-line' },
@@ -1395,10 +1914,18 @@ window.__ModuleLoader__.load({
             h(Glyph, { name: notice.tone === 'green' ? 'checkCircle' : notice.tone === 'red' ? 'alert' : notice.tone === 'gray' ? 'info' : 'info', size: 14 }),
             h('span', null, notice.text),
           ) : null,
+          toggleNotice ? h('div', { className: 'ocu-note ocu-toggle-note ocu-tone-' + toggleNotice.tone },
+            h(Glyph, { name: toggleNotice.tone === 'green' ? 'checkCircle' : toggleNotice.tone === 'red' ? 'alert' : 'info', size: 14 }),
+            h('span', null, toggleNotice.text),
+          ) : null,
+          isSelf ? h('div', { className: 'ocu-note ocu-tone-gray' },
+            h(Glyph, { name: 'info', size: 14 }),
+            h('span', null, t('selfHint')),
+          ) : null,
         ),
         h('div', { className: 'ocu-side' },
           h('div', { className: 'ocu-version' }, versionNode),
-          h('div', { className: 'ocu-row-action' }, action),
+          h('div', { className: 'ocu-row-action' }, action, toggleButton),
         ),
       )
     }
@@ -1443,14 +1970,27 @@ window.__ModuleLoader__.load({
       const [progress, setProgress] = useState(null)
       const [stopRequested, setStopRequestedState] = useState(false)
       const [lastRun, setLastRun] = useState(null)
+      const [toggleProgress, setToggleProgress] = useState(null)
+      const [lastToggleRun, setLastToggleRun] = useState(null)
+      const [removeProgress, setRemoveProgress] = useState(null)
+      const [lastRemoveRun, setLastRemoveRun] = useState(null)
+      const [removePlan, setRemovePlan] = useState(null)
+      const [batchMode, setBatchMode] = useState(false)
+      const [selected, setSelected] = useState(() => new Set())
+      const [autoUpdate, setAutoUpdate] = useState(() => readAutoPreference(browserAutoStorage()))
       const [tab, setTab] = useState('all')
       const [query, setQuery] = useState('')
       const runningRef = useRef(false)
+      const togglingRef = useRef(false)
+      const removingRef = useRef(false)
+      const autoAttemptedRef = useRef(false)
       const stopRequestedRef = useRef(false)
       const mountedRef = useRef(true)
       const scanGenRef = useRef(0)
       const managerRef = useRef(manager)
       managerRef.current = manager
+      const toggling = toggleProgress !== null
+      const removing = removeProgress !== null
 
       const updateRows = useCallback((updater) => {
         const next = typeof updater === 'function' ? updater(rowsRef.current) : updater
@@ -1492,7 +2032,7 @@ window.__ModuleLoader__.load({
         if (row.sourceKind === 'git-pinned' || row.sourceKind === 'git-unpinned') {
           try {
             const fetchImpl = typeof fetch === 'function' ? fetch.bind(globalThis) : null
-            return verdictToRowPatch(await checkGitHubUpdate(row, fetchImpl))
+            return verdictToRowPatch(await checkGitUpdate(row, fetchImpl))
           } catch (error) {
             return checkErrorPatch(error)
           }
@@ -1506,13 +2046,18 @@ window.__ModuleLoader__.load({
       }, [invoke])
 
       const scanAll = useCallback(async (manual) => {
-        if (runningRef.current) return
+        if (runningRef.current || togglingRef.current || removingRef.current) return
         const generation = ++scanGenRef.current
         setLastRun(null)
+        setLastToggleRun(null)
+        setLastRemoveRun(null)
         if (manual) {
+          autoAttemptedRef.current = false
+          setSelected(new Set())
           updateRows((prev) => prev.map((row) => ({
             ...row, status: 'pending', phase: null, target: null, release: null, registry: null,
             updateKind: null, gitSpec: null, gitSha: null, error: null, notice: null,
+            switchPhase: null, enableNotice: null,
           })))
         }
         setScanState('loading')
@@ -1557,7 +2102,7 @@ window.__ModuleLoader__.load({
       }, [checkRow, invoke, patchRow, updateRows])
 
       const recheckOne = useCallback(async (name) => {
-        if (runningRef.current) return
+        if (runningRef.current || togglingRef.current || removingRef.current) return
         const row = rowsRef.current.find((item) => item.name === name)
         if (!row) return
         patchRow(name, {
@@ -1579,16 +2124,16 @@ window.__ModuleLoader__.load({
         }
       }, [scanAll])
 
-      // Unpinned GitHub installs need two native steps because DSH only
+      // Unpinned hosted Git installs need two native steps because DSH only
       // updates Git bundles that are pinned to a full commit SHA. We pin the
       // new target, remove the old dependency, install the new one, and put
       // the previous release back if any step fails.
       const reinstallGitHub = useCallback(async (row, requestId) => {
         const oldVersion = row.version
         const target = row.target
-        const parsed = parseGitHubSource(row.source)
+        const parsed = parseHostedGitSource(row.source)
         if (!parsed || row.sourceKind !== 'git-unpinned') {
-          return { kind: 'failed', version: oldVersion, notice: { key: 'phaseFailed', error: { code: 'git-unsupported', message: 'Unsupported GitHub source' } } }
+          return { kind: 'failed', version: oldVersion, notice: { key: 'phaseFailed', error: { code: 'git-unsupported', message: 'Unsupported Git source' } } }
         }
         const fetchImpl = typeof fetch === 'function' ? fetch.bind(globalThis) : null
         let fresh
@@ -1603,7 +2148,7 @@ window.__ModuleLoader__.load({
         const targetSpec = fresh.gitSpec
         let rollbackSpec = null
         try {
-          const found = await findGitHubRollbackSpec(row, parsed, fetchImpl)
+          const found = await findGitRollbackSpec(row, parsed, fetchImpl)
           if (found) rollbackSpec = found
         } catch { /* fall back to the original unpinned source */ }
 
@@ -1792,11 +2337,11 @@ window.__ModuleLoader__.load({
         return { kind: 'failed', version: oldVersion, notice: { key: 'phaseFailed', error: normalized } }
       }, [fetchBundle, invoke, reinstallGitHub])
 
-      const runUpdates = useCallback(async (names) => {
-        if (runningRef.current) return
+      const runUpdates = useCallback(async (names, options = {}) => {
+        if (runningRef.current || togglingRef.current || removingRef.current) return
         const targets = names.filter((name) => {
           const row = rowsRef.current.find((item) => item.name === name)
-          return row && row.status === 'update' && row.target && row.phase !== 'updating'
+          return row && row.name !== PACKAGE && row.status === 'update' && row.target && row.phase !== 'updating'
         })
         if (targets.length === 0) return
         runningRef.current = true
@@ -1804,6 +2349,8 @@ window.__ModuleLoader__.load({
         setRunning(true)
         setStopRequestedState(false)
         setLastRun(null)
+        setLastToggleRun(null)
+        setLastRemoveRun(null)
         setProgress({ total: targets.length, done: 0, currentName: null, currentVersion: '', target: '' })
         let succeeded = 0
         let restart = 0
@@ -1867,7 +2414,7 @@ window.__ModuleLoader__.load({
           setRunning(false)
           setStopRequestedState(false)
           setProgress(null)
-          setLastRun({ total: targets.length, completed, succeeded, restart, failed, stopped })
+          setLastRun({ total: targets.length, completed, succeeded, restart, failed, stopped, automatic: options.automatic === true })
         }
       }, [patchRow, updateOne])
 
@@ -1877,19 +2424,250 @@ window.__ModuleLoader__.load({
         setStopRequestedState(true)
       }, [])
 
+      const changeBundleEnabled = useCallback(async (row, enabled) => {
+        const name = row.name
+        let outcome = null
+        let thrown = null
+        try {
+          const raw = await invoke('setBundleEnabled', [name, enabled], UPDATE_TIMEOUT_MS)
+          outcome = parseEnablePayload(raw)
+        } catch (error) {
+          thrown = error
+        }
+        const actual = await fetchBundle(name)
+        const actualEnabled = actual ? actual.enabled !== false : null
+        const application = outcome ? outcome.application : ''
+        const receiptOk = Boolean(outcome && outcome.ok)
+        if (actualEnabled === enabled || (receiptOk && (application === 'restart-required' || application === 'overridden'))) {
+          const restart = receiptOk && application === 'restart-required'
+          const overridden = receiptOk && application === 'overridden'
+          const key = enabled
+            ? (restart ? 'phaseEnabledRestart' : overridden ? 'phaseEnabledOverridden' : 'phaseEnabled')
+            : (restart ? 'phaseDisabledRestart' : overridden ? 'phaseDisabledOverridden' : 'phaseDisabled')
+          return { ok: true, enabled, restart, overridden, notice: { key } }
+        }
+        if (receiptOk && actualEnabled === null) {
+          return { ok: true, enabled, restart: false, overridden: false, notice: { key: enabled ? 'phaseEnabled' : 'phaseDisabled' } }
+        }
+        if (receiptOk && application === 'applied' && actualEnabled !== null && actualEnabled !== enabled) {
+          return { ok: false, error: { code: 'operation-failed', detail: 'state unchanged' }, notice: { key: 'phaseToggleNotEffective', attempted: enabled } }
+        }
+        if (receiptOk && actualEnabled !== null && actualEnabled !== enabled) {
+          return { ok: false, error: { code: 'operation-failed', detail: 'state unchanged' }, notice: { key: 'phaseToggleNotEffective', attempted: enabled } }
+        }
+        const error = normalizeError(thrown || (outcome && outcome.error) || { code: 'operation-failed', message: application || 'toggle did not take effect' })
+        return { ok: false, error, notice: { key: 'phaseToggleFailed', error } }
+      }, [fetchBundle, invoke])
+
+      const runToggles = useCallback(async (names, enabled) => {
+        if (runningRef.current || togglingRef.current || removingRef.current) return
+        const targets = names.filter((name) => {
+          const row = rowsRef.current.find((item) => item.name === name)
+          return row && row.name !== PACKAGE && Boolean(row.enabled) !== enabled && row.phase !== 'updating' && row.phase !== 'removing' && !row.switchPhase
+        })
+        if (targets.length === 0) return
+        togglingRef.current = true
+        setLastRun(null)
+        setLastToggleRun(null)
+        setLastRemoveRun(null)
+        setToggleProgress({ enabled, total: targets.length, done: 0, currentName: targets[0], currentDone: 0 })
+        let succeeded = 0
+        let restart = 0
+        let failed = 0
+        let completed = 0
+        try {
+          for (let i = 0; i < targets.length; i += 1) {
+            const name = targets[i]
+            const startRow = rowsRef.current.find((item) => item.name === name)
+            if (!startRow || Boolean(startRow.enabled) === enabled) continue
+            patchRow(name, { switchPhase: enabled ? 'enabling' : 'disabling', enableNotice: null })
+            if (mountedRef.current) {
+              setToggleProgress({ enabled, total: targets.length, done: i, currentName: name, currentDone: i })
+            }
+            const outcome = await changeBundleEnabled(startRow, enabled)
+            if (outcome.ok) {
+              succeeded += 1
+              if (outcome.restart) {
+                restart += 1
+                if (!restartNamesRef.current.includes(name)) {
+                  restartNamesRef.current = [...restartNamesRef.current, name]
+                  if (mountedRef.current) setRestartNames(restartNamesRef.current)
+                }
+              }
+              patchRow(name, { enabled, switchPhase: null, enableNotice: outcome.notice })
+            } else {
+              failed += 1
+              patchRow(name, { switchPhase: null, enableNotice: outcome.notice })
+            }
+            completed += 1
+            if (mountedRef.current) {
+              setToggleProgress({ enabled, total: targets.length, done: i + 1, currentName: name, currentDone: i + 1 })
+            }
+            if (i < targets.length - 1) await delay(120)
+          }
+        } finally {
+          togglingRef.current = false
+          if (mountedRef.current) {
+            setToggleProgress(null)
+            setLastToggleRun({ enabled, total: targets.length, completed, succeeded, restart, failed })
+          }
+        }
+      }, [changeBundleEnabled, patchRow])
+
+      const runRemoves = useCallback(async (names) => {
+        if (runningRef.current || togglingRef.current || removingRef.current) return
+        const targets = []
+        for (const name of names) {
+          if (targets.includes(name)) continue
+          const row = rowsRef.current.find((item) => item.name === name)
+          if (canUninstallRow(row, PACKAGE)) targets.push(name)
+        }
+        if (targets.length === 0) return
+        removingRef.current = true
+        setLastRun(null)
+        setLastToggleRun(null)
+        setRemoveProgress({ total: targets.length, done: 0, currentName: targets[0] })
+        let succeeded = 0
+        let restart = 0
+        let failed = 0
+        let completed = 0
+        try {
+          for (let i = 0; i < targets.length; i += 1) {
+            const name = targets[i]
+            const startRow = rowsRef.current.find((item) => item.name === name)
+            if (!canUninstallRow(startRow, PACKAGE)) continue
+            patchRow(name, { phase: 'removing', notice: { key: 'phaseRemoving' }, error: null, enableNotice: null })
+            if (mountedRef.current) {
+              setRemoveProgress({ total: targets.length, done: i, currentName: name })
+            }
+            let outcome = null
+            let thrown = null
+            try {
+              const raw = await invoke('removeBundle', [name], UPDATE_TIMEOUT_MS)
+              outcome = parseRemovePayload(raw)
+            } catch (error) {
+              thrown = error
+            }
+            const actual = await fetchBundle(name)
+            if (actual === null) {
+              succeeded += 1
+              const restartThis = Boolean(outcome && outcome.ok && outcome.restart)
+              if (restartThis) {
+                restart += 1
+                if (!restartNamesRef.current.includes(name)) {
+                  restartNamesRef.current = [...restartNamesRef.current, name]
+                  if (mountedRef.current) setRestartNames(restartNamesRef.current)
+                }
+              }
+              patchRow(name, {
+                phase: 'removed',
+                notice: { key: restartThis ? 'phaseRemoveRestart' : 'phaseRemoved' },
+                error: null,
+              })
+              updateRows((prev) => prev.filter((row) => row.name !== name))
+              if (mountedRef.current) {
+                setSelected((previous) => {
+                  if (!previous.has(name)) return previous
+                  const next = new Set(previous)
+                  next.delete(name)
+                  return next
+                })
+              }
+            } else {
+              failed += 1
+              const error = normalizeError(thrown || (outcome && outcome.error) || {
+                code: 'operation-failed',
+                message: (outcome && outcome.application) || 'plugin is still installed',
+              })
+              patchRow(name, { phase: null, notice: { key: 'phaseRemoveFailed', error }, error: null })
+            }
+            completed += 1
+            if (mountedRef.current) {
+              setRemoveProgress({ total: targets.length, done: i + 1, currentName: name })
+            }
+            if (i < targets.length - 1) await delay(160)
+          }
+        } finally {
+          removingRef.current = false
+          if (mountedRef.current) {
+            setRemoveProgress(null)
+            setLastRemoveRun({ total: targets.length, completed, succeeded, restart, failed })
+          }
+        }
+      }, [fetchBundle, invoke, patchRow, updateRows])
+
+      const toggleOneClick = useCallback((row) => {
+        if (!row || runningRef.current || togglingRef.current || removingRef.current) return
+        void runToggles([row.name], row.enabled === false)
+      }, [runToggles])
+
+      const setRowSelected = useCallback((name, checked) => {
+        setSelected((previous) => {
+          const next = new Set(previous)
+          if (checked) next.add(name)
+          else next.delete(name)
+          return next
+        })
+      }, [])
+
+      const toggleBatchMode = useCallback(() => {
+        if (runningRef.current || togglingRef.current || removingRef.current) return
+        setBatchMode((previous) => !previous)
+        setSelected(new Set())
+      }, [])
+
+      useEffect(() => {
+        if (!autoUpdate || scanState !== 'ready' || running || toggling || removing || autoAttemptedRef.current) return
+        const names = rowsRef.current
+          .filter((row) => row.name !== PACKAGE && row.status === 'update' && row.target && row.phase !== 'updating')
+          .map((row) => row.name)
+        if (names.length === 0) return
+        autoAttemptedRef.current = true
+        void runUpdates(names, { automatic: true })
+      }, [autoUpdate, scanState, running, toggling, removing, runUpdates])
+
+      useEffect(() => {
+        if (!(running || toggling || removing)) return undefined
+        const warnBeforeUnload = (event) => {
+          event.preventDefault()
+          event.returnValue = ''
+        }
+        window.addEventListener('beforeunload', warnBeforeUnload)
+        return () => window.removeEventListener('beforeunload', warnBeforeUnload)
+      }, [running, toggling, removing])
+
+      useEffect(() => {
+        if (!removePlan) return undefined
+        const handleKey = (event) => {
+          if (event.key !== 'Escape') return
+          event.preventDefault()
+          setRemovePlan(null)
+        }
+        window.addEventListener('keydown', handleKey)
+        return () => window.removeEventListener('keydown', handleKey)
+      }, [removePlan])
+
+      const toggleAutoUpdate = useCallback(() => {
+        if (runningRef.current || togglingRef.current || removingRef.current) return
+        const next = !autoUpdate
+        setAutoUpdate(next)
+        writeAutoPreference(browserAutoStorage(), next)
+        autoAttemptedRef.current = false
+      }, [autoUpdate])
+
       const updateAll = useCallback(() => {
-        if (runningRef.current || scanState !== 'ready') return
-        const names = rowsRef.current.filter((row) => row.status === 'update' && row.target && row.phase !== 'updating').map((row) => row.name)
+        if (runningRef.current || togglingRef.current || removingRef.current || scanState !== 'ready') return
+        const names = rowsRef.current.filter((row) => row.name !== PACKAGE && row.status === 'update' && row.target && row.phase !== 'updating').map((row) => row.name)
         if (names.length > 0) void runUpdates(names)
       }, [runUpdates, scanState])
 
       const updateOneClick = useCallback((name) => {
-        if (runningRef.current) return
+        if (runningRef.current || togglingRef.current || removingRef.current) return
         void runUpdates([name])
       }, [runUpdates])
 
       const startScan = useCallback(() => {
-        if (runningRef.current) return
+        if (runningRef.current || togglingRef.current || removingRef.current) return
         if (scanState === 'loading' || scanState === 'scanning') return
         void scanAll(true)
       }, [scanAll, scanState])
@@ -1922,19 +2700,53 @@ window.__ModuleLoader__.load({
         })
       }, [rows, tab, query])
 
-      const busy = running || scanState === 'loading' || scanState === 'scanning'
+      const busy = running || toggling || removing || scanState === 'loading' || scanState === 'scanning'
       const checking = scanState === 'loading' || scanState === 'scanning'
       const progressRow = progress ? rows.find((row) => row.name === progress.currentName) : null
       const progressName = progressRow ? displayNameOf(progressRow) : (progress && progress.currentName) || ''
       const progressPercent = progress && progress.total > 0 ? Math.min(100, Math.round((progress.done / progress.total) * 100)) : 0
       const runSummary = summarizeRun(lastRun, t)
+      const toggleSummary = summarizeToggleRun(lastToggleRun, t)
+      const removeSummary = summarizeRemoveRun(lastRemoveRun, t)
       const restartCount = restartNames.length
+      const selectedRows = rows.filter((row) => selected.has(row.name) && row.name !== PACKAGE)
+      const selectedUpdateRows = selectedRows.filter((row) => row.status === 'update' && row.target && row.phase !== 'updating' && row.phase !== 'removing' && !row.switchPhase)
+      const selectedEnableRows = selectedRows.filter((row) => row.enabled === false && row.phase !== 'updating' && row.phase !== 'removing' && !row.switchPhase)
+      const selectedDisableRows = selectedRows.filter((row) => row.enabled === true && row.phase !== 'updating' && row.phase !== 'removing' && !row.switchPhase)
+      const selectedUninstallRows = selectedRows.filter((row) => canUninstallRow(row, PACKAGE) && row.phase !== 'updating' && row.phase !== 'removing' && !row.switchPhase)
+      const batchUpdatable = rows.filter((row) => row.name !== PACKAGE && row.status === 'update' && row.target && row.phase !== 'updating')
+      const batchUpdateCount = batchUpdatable.length
+      const selectableVisibleRows = visibleRows.filter((row) => row.name !== PACKAGE && row.phase !== 'updating' && row.phase !== 'removing' && row.phase !== 'removed' && !row.switchPhase)
+      const allVisibleSelected = selectableVisibleRows.length > 0 && selectableVisibleRows.every((row) => selected.has(row.name))
+      const selectedCount = selectedRows.length
+      const selectedUninstallCount = selectedUninstallRows.length
+      const removeTargets = removePlan
+        ? removePlan.map((name) => rows.find((row) => row.name === name)).filter(Boolean)
+        : []
+      const toggleProgressRow = toggleProgress ? rows.find((row) => row.name === toggleProgress.currentName) : null
+      const toggleProgressName = toggleProgressRow ? displayNameOf(toggleProgressRow) : (toggleProgress && toggleProgress.currentName) || ''
+      const toggleProgressPercent = toggleProgress && toggleProgress.total > 0 ? Math.min(100, Math.round((toggleProgress.done / toggleProgress.total) * 100)) : 0
+      const toggleAction = toggleProgress ? t(toggleProgress.enabled ? 'toggleEnableWord' : 'toggleDisableWord') : ''
+      const removeProgressRow = removeProgress ? rows.find((row) => row.name === removeProgress.currentName) : null
+      const removeProgressName = removeProgressRow ? displayNameOf(removeProgressRow) : (removeProgress && removeProgress.currentName) || ''
+      const removeProgressPercent = removeProgress && removeProgress.total > 0 ? Math.min(100, Math.round((removeProgress.done / removeProgress.total) * 100)) : 0
 
-      let primaryLabel = t('primaryUpdate', { count: counts.update })
+      const selectFive = useCallback(() => {
+        if (runningRef.current || togglingRef.current || removingRef.current) return
+        setSelected(new Set(pickFirstSelectableRows(selectableVisibleRows, 5, PACKAGE)))
+      }, [selectableVisibleRows])
+
+      let primaryLabel = t('primaryUpdate', { count: batchUpdateCount })
       let primaryDisabled = false
       let primaryAction = updateAll
       if (running) {
         primaryLabel = t('primaryRunning', { current: progress ? Math.min(progress.done + 1, progress.total) : 1, total: progress ? progress.total : 1 })
+        primaryDisabled = true
+      } else if (toggling) {
+        primaryLabel = t('primaryUpdate', { count: batchUpdateCount })
+        primaryDisabled = true
+      } else if (removing) {
+        primaryLabel = t('primaryRemoving', { current: removeProgress ? Math.min(removeProgress.done + 1, removeProgress.total) : 1, total: removeProgress ? removeProgress.total : 1 })
         primaryDisabled = true
       } else if (checking) {
         primaryLabel = t('primaryChecking')
@@ -1944,6 +2756,9 @@ window.__ModuleLoader__.load({
         primaryAction = startScan
       } else if (counts.update === 0) {
         primaryLabel = rows.length > 0 ? t('primaryLatest') : t('primaryNoUpdates')
+        primaryDisabled = true
+      } else if (batchUpdateCount === 0) {
+        primaryLabel = t('primarySelfOnly')
         primaryDisabled = true
       }
 
@@ -1999,6 +2814,21 @@ window.__ModuleLoader__.load({
             h('div', { className: 'ocu-actions' },
               h('button', {
                 type: 'button',
+                role: 'switch',
+                'aria-checked': autoUpdate,
+                className: 'ocu-auto' + (autoUpdate ? ' on' : ''),
+                disabled: running || toggling || removing,
+                onClick: toggleAutoUpdate,
+                title: t('autoBannerSub'),
+                'aria-label': t('autoUpdate') + ': ' + (autoUpdate ? t('autoOn') : t('autoOff')),
+              },
+              h('span', { className: 'ocu-auto-track', 'aria-hidden': 'true' }, h('span', { className: 'ocu-auto-thumb' })),
+              h('span', { className: 'ocu-auto-copy' },
+                h('strong', null, t('autoUpdate')),
+                h('small', null, autoUpdate ? t('autoOn') : t('autoOff')),
+              )),
+              h('button', {
+                type: 'button',
                 className: 'ocu-btn',
                 disabled: busy,
                 onClick: startScan,
@@ -2010,10 +2840,18 @@ window.__ModuleLoader__.load({
                 disabled: primaryDisabled,
                 onClick: primaryAction,
                 'aria-label': primaryLabel,
-              }, running ? h('span', { className: 'ocu-spinner' }) : h(Glyph, { name: running ? 'refresh' : 'download', size: 15, strokeWidth: 2 }),
+              }, running || removing ? h('span', { className: 'ocu-spinner' }) : h(Glyph, { name: 'download', size: 15, strokeWidth: 2 }),
               primaryLabel),
             ),
           ),
+
+          autoUpdate ? h('div', { className: 'ocu-banner info ocu-auto-banner', role: 'note' },
+            h('span', { className: 'ocu-banner-icon' }, h(Glyph, { name: 'refresh', size: 16 })),
+            h('div', null,
+              h('strong', null, t('autoBannerTitle')),
+              h('p', null, t('autoBannerSub')),
+            ),
+          ) : null,
 
           restartCount > 0 ? h('div', { className: 'ocu-banner warn', role: 'status' },
             h('span', { className: 'ocu-banner-icon' }, h(Glyph, { name: 'alert', size: 16 })),
@@ -2024,6 +2862,13 @@ window.__ModuleLoader__.load({
           ) : null,
 
           running && progress ? h('div', { className: 'ocu-progress', role: 'status', 'aria-live': 'polite' },
+            h('div', { className: 'ocu-wait', role: 'alert', 'aria-live': 'assertive', 'aria-atomic': 'true' },
+              h('span', { className: 'ocu-wait-icon' }, h(Glyph, { name: 'alert', size: 18 })),
+              h('div', { className: 'ocu-wait-copy' },
+                h('strong', null, t('waitTitle')),
+                h('p', null, t('waitSub')),
+              ),
+            ),
             h('div', { className: 'ocu-progress-head' },
               h('div', { className: 'ocu-progress-title' },
                 h('span', { className: 'ocu-spinner' }),
@@ -2042,9 +2887,54 @@ window.__ModuleLoader__.load({
             ),
           ) : null,
 
-          !running && runSummary ? h('div', { className: 'ocu-banner ' + runSummary.tone, role: 'status', 'aria-live': 'polite' },
+          toggling && toggleProgress ? h('div', { className: 'ocu-progress ocu-toggle-progress', role: 'status', 'aria-live': 'polite' },
+            h('div', { className: 'ocu-progress-head' },
+              h('div', { className: 'ocu-progress-title' },
+                h('span', { className: 'ocu-spinner' }),
+                t('toggleProgressTitle', { action: toggleAction, name: toggleProgressName || t('heroTitle') }),
+                h('span', null, t('toggleProgressCount', { current: Math.min(toggleProgress.done + 1, toggleProgress.total), total: toggleProgress.total })),
+              ),
+            ),
+            h('div', { className: 'ocu-progress-bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': toggleProgress.total, 'aria-valuenow': toggleProgress.done },
+              h('div', { className: 'ocu-progress-fill', style: { width: toggleProgressPercent + '%' } }),
+            ),
+            h('div', { className: 'ocu-progress-note' }, t('toggleProgressSub', { action: toggleAction })),
+          ) : null,
+
+          removing && removeProgress ? h('div', { className: 'ocu-progress ocu-remove-progress', role: 'status', 'aria-live': 'polite' },
+            h('div', { className: 'ocu-wait', role: 'alert', 'aria-live': 'assertive', 'aria-atomic': 'true' },
+              h('span', { className: 'ocu-wait-icon' }, h(Glyph, { name: 'alert', size: 18 })),
+              h('div', { className: 'ocu-wait-copy' },
+                h('strong', null, t('removeWaitTitle')),
+                h('p', null, t('removeWaitSub')),
+              ),
+            ),
+            h('div', { className: 'ocu-progress-head' },
+              h('div', { className: 'ocu-progress-title' },
+                h('span', { className: 'ocu-spinner' }),
+                t('removeProgressTitle', { name: removeProgressName || t('heroTitle') }),
+                h('span', null, t('progressCount', { current: Math.min(removeProgress.done + 1, removeProgress.total), total: removeProgress.total })),
+              ),
+            ),
+            h('div', { className: 'ocu-progress-bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': removeProgress.total, 'aria-valuenow': removeProgress.done },
+              h('div', { className: 'ocu-progress-fill', style: { width: removeProgressPercent + '%' } }),
+            ),
+            h('div', { className: 'ocu-progress-note' }, t('removeProgressSub')),
+          ) : null,
+
+          !running && !toggling && !removing && runSummary ? h('div', { className: 'ocu-banner ' + runSummary.tone, role: 'status', 'aria-live': 'polite' },
             h('span', { className: 'ocu-banner-icon' }, h(Glyph, { name: runSummary.tone === 'ok' ? 'checkCircle' : 'alert', size: 16 })),
             h('div', null, h('strong', null, runSummary.text)),
+          ) : null,
+
+          !running && !toggling && !removing && toggleSummary ? h('div', { className: 'ocu-banner ' + toggleSummary.tone, role: 'status', 'aria-live': 'polite' },
+            h('span', { className: 'ocu-banner-icon' }, h(Glyph, { name: toggleSummary.tone === 'ok' ? 'checkCircle' : 'alert', size: 16 })),
+            h('div', null, h('strong', null, toggleSummary.text)),
+          ) : null,
+
+          !running && !toggling && !removing && removeSummary ? h('div', { className: 'ocu-banner ' + removeSummary.tone, role: 'status', 'aria-live': 'polite' },
+            h('span', { className: 'ocu-banner-icon' }, h(Glyph, { name: removeSummary.tone === 'ok' ? 'checkCircle' : 'alert', size: 16 })),
+            h('div', null, h('strong', null, removeSummary.text)),
           ) : null,
 
           h('section', { className: 'ocu-stats', 'aria-label': t('statInstalled') },
@@ -2066,17 +2956,96 @@ window.__ModuleLoader__.load({
                   onClick: () => setTab(item.id),
                 }, item.label, h('span', { className: 'ocu-tab-count' }, item.count))),
               ),
-              h('label', { className: 'ocu-search' },
-                h(Glyph, { name: 'search', size: 15 }),
-                h('input', {
-                  type: 'search',
-                  value: query,
-                  placeholder: t('searchPlaceholder'),
-                  'aria-label': t('searchAria'),
-                  onChange: (event) => setQuery(event.target.value),
-                }),
+              h('div', { className: 'ocu-toolbar-right' },
+                h('label', { className: 'ocu-search' },
+                  h(Glyph, { name: 'search', size: 15 }),
+                  h('input', {
+                    type: 'search',
+                    value: query,
+                    placeholder: t('searchPlaceholder'),
+                    'aria-label': t('searchAria'),
+                    onChange: (event) => setQuery(event.target.value),
+                  }),
+                ),
+                h('button', {
+                  type: 'button',
+                  className: 'ocu-btn small ocu-batch-toggle' + (batchMode ? ' primary' : ''),
+                  disabled: busy,
+                  'aria-pressed': batchMode ? 'true' : 'false',
+                  title: batchMode ? t('batchExit') : t('batchSettingsHint'),
+                  onClick: toggleBatchMode,
+                }, h(Glyph, { name: batchMode ? 'check' : 'settings', size: 14 }), batchMode ? t('batchExit') : t('batchSettings')),
               ),
             ),
+            rows.length > 0 && batchMode ? h('div', { className: 'ocu-batch', role: 'group', 'aria-label': t('selectedCount', { count: selectedCount }) },
+              h('div', { className: 'ocu-batch-left' },
+                h('label', { className: 'ocu-check-label' },
+                  h('input', {
+                    type: 'checkbox',
+                    className: 'ocu-check',
+                    checked: allVisibleSelected,
+                    disabled: busy || selectableVisibleRows.length === 0,
+                    onChange: () => {
+                      setSelected((previous) => {
+                        const next = new Set(previous)
+                        if (allVisibleSelected) {
+                          for (const row of selectableVisibleRows) next.delete(row.name)
+                        } else {
+                          for (const row of selectableVisibleRows) next.add(row.name)
+                        }
+                        return next
+                      })
+                    },
+                    'aria-label': t('selectAll'),
+                  }),
+                  h('span', null, t('selectAll')),
+                ),
+                h('span', { className: 'ocu-batch-count' }, t('selectedCount', { count: selectedCount })),
+                h('button', {
+                  type: 'button',
+                  className: 'ocu-btn soft small ocu-select-five',
+                  disabled: busy || selectableVisibleRows.length === 0,
+                  title: t('selectFirstFiveHint'),
+                  onClick: selectFive,
+                }, h(Glyph, { name: 'check', size: 14 }), t('selectFirstFive')),
+                selectedCount > 0 ? h('button', {
+                  type: 'button',
+                  className: 'ocu-link-btn',
+                  disabled: busy,
+                  onClick: () => setSelected(new Set()),
+                }, t('clearSelection')) : null,
+              ),
+              h('div', { className: 'ocu-batch-actions' },
+                h('button', {
+                  type: 'button',
+                  className: 'ocu-btn soft small',
+                  disabled: busy || selectedUpdateRows.length === 0,
+                  onClick: () => { void runUpdates(selectedUpdateRows.map((row) => row.name)) },
+                }, h(Glyph, { name: 'download', size: 14 }), t('bulkUpdate', { count: selectedUpdateRows.length })),
+                h('button', {
+                  type: 'button',
+                  className: 'ocu-btn small',
+                  disabled: busy || selectedEnableRows.length === 0,
+                  onClick: () => { void runToggles(selectedEnableRows.map((row) => row.name), true) },
+                }, t('bulkEnable', { count: selectedEnableRows.length })),
+                h('button', {
+                  type: 'button',
+                  className: 'ocu-btn small',
+                  disabled: busy || selectedDisableRows.length === 0,
+                  onClick: () => { void runToggles(selectedDisableRows.map((row) => row.name), false) },
+                }, t('bulkDisable', { count: selectedDisableRows.length })),
+                h('button', {
+                  type: 'button',
+                  className: 'ocu-btn danger small',
+                  disabled: busy || selectedUninstallCount === 0,
+                  title: t('bulkUninstallHint'),
+                  onClick: () => {
+                    if (selectedUninstallRows.length === 0) return
+                    setRemovePlan(selectedUninstallRows.map((row) => row.name))
+                  },
+                }, h(Glyph, { name: 'trash', size: 14 }), t('bulkUninstall', { count: selectedUninstallCount })),
+              ),
+            ) : null,
             scanState === 'loading' && rows.length === 0
               ? h(SkeletonList, { label: t('loadingBundles') })
               : scanState === 'error'
@@ -2097,6 +3066,10 @@ window.__ModuleLoader__.load({
                         restartSet,
                         onUpdate: updateOneClick,
                         onCheck: recheckOne,
+                        selected: selected.has(row.name),
+                        onSelect: setRowSelected,
+                        onToggleEnabled: toggleOneClick,
+                        batchMode,
                       })),
                     ),
           ),
@@ -2106,6 +3079,43 @@ window.__ModuleLoader__.load({
             h('span', null, t('footerPrivacy')),
           ),
         ),
+        removePlan && removeTargets.length > 0 ? h('div', { className: 'ocu-modal-backdrop', role: 'presentation' },
+          h('div', { className: 'ocu-modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'ocu-remove-confirm-title' },
+            h('div', { className: 'ocu-modal-head' },
+              h('div', { className: 'ocu-modal-icon' }, h(Glyph, { name: 'trash', size: 22 })),
+              h('div', null,
+                h('h2', { id: 'ocu-remove-confirm-title' }, t('removeConfirmTitle', { count: removeTargets.length })),
+                h('p', null, t('removeConfirmSub')),
+              ),
+            ),
+            h('ul', { className: 'ocu-modal-list', 'aria-label': t('removeListAria') },
+              removeTargets.map((row) => h('li', { key: row.name },
+                h('span', { className: 'ocu-modal-name' },
+                  h('strong', null, displayNameOf(row)),
+                  row.name !== displayNameOf(row) ? h('span', { className: 'ocu-pkg' }, row.name) : null,
+                ),
+                h('span', { className: 'ocu-modal-ver' }, 'v' + row.version),
+              )),
+            ),
+            h('div', { className: 'ocu-modal-warn' },
+              h(Glyph, { name: 'alert', size: 16 }),
+              h('span', null, t('removeConfirmWarn')),
+            ),
+            h('div', { className: 'ocu-modal-actions' },
+              h('button', { type: 'button', className: 'ocu-btn', onClick: () => setRemovePlan(null) }, t('removeCancel')),
+              h('button', {
+                type: 'button',
+                className: 'ocu-btn danger',
+                disabled: busy,
+                onClick: () => {
+                  const names = removeTargets.map((row) => row.name)
+                  setRemovePlan(null)
+                  if (names.length > 0) void runRemoves(names)
+                },
+              }, h(Glyph, { name: 'trash', size: 14 }), t('removeConfirmAction', { count: removeTargets.length })),
+            ),
+          ),
+        ) : null,
       )
     }
 
@@ -2148,12 +3158,19 @@ window.__ModuleLoader__.load({
         makeT,
         parseVersion,
         compareVersions,
+        parseHostedGitSource,
         parseGitHubSource,
+        gitPinnedSpec,
         githubPinnedSpec,
+        gitCommitsApiUrl,
         githubCommitsApiUrl,
+        gitPackageRawUrl,
         githubPackageRawUrl,
+        extractCommitShas,
         classifySource,
+        checkGitUpdate,
         checkGitHubUpdate,
+        findGitRollbackSpec,
         findGitHubRollbackSpec,
         skippedVerdictForSource,
         checkErrorPatch,
@@ -2161,6 +3178,13 @@ window.__ModuleLoader__.load({
         verdictToRowPatch,
         unwrapRemote,
         parseUpdatePayload,
+        parseEnablePayload,
+        parseRemovePayload,
+        pickFirstSelectableRows,
+        canUninstallRow,
+        AUTO_UPDATE_KEY,
+        readAutoPreference,
+        writeAutoPreference,
         extractEntries,
         mapBundleToRow,
         normalizeError,
@@ -2169,6 +3193,8 @@ window.__ModuleLoader__.load({
         noticeFor,
         rowStatusMeta,
         summarizeRun,
+        summarizeToggleRun,
+        summarizeRemoveRun,
         formatChecked,
         displayNameOf,
         prettyName,

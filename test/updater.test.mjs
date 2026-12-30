@@ -292,7 +292,10 @@ test('classifies registry, GitHub, and local plugin sources', () => {
   assert.equal(I.classifySource('github:owner/repo'), 'git-unpinned')
   assert.equal(I.classifySource('github:owner/repo#' + SHA_A), 'git-pinned')
   assert.equal(I.classifySource('github:owner/repo#bad'), 'git-other')
-  assert.equal(I.classifySource('gitlab:owner/repo'), 'git-other')
+  assert.equal(I.classifySource('gitlab:owner/repo'), 'git-unpinned')
+  assert.equal(I.classifySource('bitbucket:owner/repo#' + SHA_A), 'git-pinned')
+  assert.equal(I.classifySource('gitea:owner/repo'), 'git-other')
+  assert.equal(I.classifySource('https://example.com/owner/repo.git'), 'git-other')
   assert.equal(I.classifySource('link:C:/plugins/dsh-demo'), 'link')
   assert.equal(I.classifySource('file:C:/tarballs/dsh-demo-1.0.0.tgz'), 'file')
 })
@@ -405,4 +408,209 @@ test('GitHub and local-source notices are localized', () => {
   assert.match(I.noticeFor({ notice: { key: 'reasonLocalTarball' } }, tEn).text, /tgz/)
   assert.equal(I.noticeFor({ notice: { key: 'reasonGitUnsupported' } }, tZh).tone, 'gray')
   assert.equal(I.noticeFor({ notice: { key: 'reasonGitPrerelease', version: '2.0.0-rc.1' } }, tZh).tone, 'amber')
+})
+
+test('hosted Git sources parse and build provider-specific API and raw URLs', () => {
+  const gitlab = I.parseHostedGitSource('gitlab:group/project.git#' + SHA_A + '&path:packages/dsh-demo')
+  assert.deepEqual(gitlab, { host: 'gitlab', owner: 'group', repo: 'project', sha: SHA_A, path: 'packages/dsh-demo' })
+  assert.deepEqual(I.parseHostedGitSource('bitbucket:owner/repo'), { host: 'bitbucket', owner: 'owner', repo: 'repo', sha: null, path: '' })
+  assert.equal(I.parseGitHubSource('gitlab:group/project'), null)
+  assert.equal(I.parseHostedGitSource('gitlab:group/project#main'), null)
+  assert.equal(I.parseHostedGitSource('gitlab:group/project#main&path:packages/demo'), null)
+  assert.equal(I.parseHostedGitSource('gitea:owner/repo'), null)
+  assert.equal(I.gitPinnedSpec(gitlab, SHA_B), 'gitlab:group/project#' + SHA_B + '&path:packages/dsh-demo')
+  assert.equal(I.gitPinnedSpec(gitlab, 'main'), '')
+
+  const glCommits = new URL(I.gitCommitsApiUrl(gitlab, 20))
+  assert.equal(glCommits.origin + glCommits.pathname, 'https://gitlab.com/api/v4/projects/group%2Fproject/repository/commits')
+  assert.equal(glCommits.searchParams.get('ref_name'), 'HEAD')
+  assert.equal(glCommits.searchParams.get('per_page'), '20')
+  assert.equal(glCommits.searchParams.get('path'), 'packages/dsh-demo')
+  assert.equal(I.gitPackageRawUrl(gitlab, SHA_A), 'https://gitlab.com/group/project/-/raw/' + SHA_A + '/packages/dsh-demo/package.json')
+
+  const bitbucket = I.parseHostedGitSource('bitbucket:owner/repo')
+  const bbCommits = new URL(I.gitCommitsApiUrl(bitbucket, 10))
+  assert.equal(bbCommits.origin + bbCommits.pathname, 'https://api.bitbucket.org/2.0/repositories/owner/repo/commits')
+  assert.equal(bbCommits.searchParams.get('pagelen'), '10')
+  assert.equal(I.gitPackageRawUrl(bitbucket, SHA_A), 'https://bitbucket.org/owner/repo/raw/' + SHA_A + '/package.json')
+  assert.deepEqual(I.extractCommitShas('gitlab', [{ id: SHA_A.toUpperCase() }]), [SHA_A])
+  assert.deepEqual(I.extractCommitShas('bitbucket', { values: [{ hash: SHA_B }] }), [SHA_B])
+})
+
+test('GitLab and Bitbucket checks offer stable newer bundles and use rollback specs', async () => {
+  const gitlabRow = { name: 'dsh-demo', version: '1.0.0', source: 'gitlab:group/project', sourceKind: 'git-unpinned' }
+  const glFetch = async (url) => {
+    if (url === 'https://gitlab.com/api/v4/projects/group%2Fproject/repository/commits?ref_name=HEAD&per_page=1') return jsonResponse([{ id: SHA_A }])
+    if (url === 'https://gitlab.com/group/project/-/raw/' + SHA_A + '/package.json') return jsonResponse({ name: 'dsh-demo', version: '1.1.0', dsh: { bundle: {} } })
+    throw new Error('unexpected URL ' + url)
+  }
+  const gl = await I.checkGitUpdate(gitlabRow, glFetch)
+  assert.equal(gl.status, 'update')
+  assert.equal(gl.updateKind, 'git-reinstall')
+  assert.equal(gl.gitSpec, 'gitlab:group/project#' + SHA_A)
+  assert.match(I.noticeFor({ notice: gl.notice }, tZh).text, /GitLab/)
+  assert.equal(I.noticeFor({ notice: gl.notice }, tZh).tone, 'blue')
+
+  const bbRow = { name: 'dsh-demo', version: '1.0.0', source: 'bitbucket:owner/repo', sourceKind: 'git-unpinned' }
+  const bbFetch = async (url) => {
+    if (url === 'https://api.bitbucket.org/2.0/repositories/owner/repo/commits?pagelen=1') return jsonResponse({ values: [{ hash: SHA_B }] })
+    if (url === 'https://bitbucket.org/owner/repo/raw/' + SHA_B + '/package.json') return jsonResponse({ name: 'dsh-demo', version: '1.2.0', dsh: { bundle: {} } })
+    throw new Error('unexpected URL ' + url)
+  }
+  const bb = await I.checkGitUpdate(bbRow, bbFetch)
+  assert.equal(bb.status, 'update')
+  assert.equal(bb.target, '1.2.0')
+  assert.equal(bb.gitSpec, 'bitbucket:owner/repo#' + SHA_B)
+  assert.match(I.noticeFor({ notice: bb.notice }, tEn).text, /Bitbucket/)
+
+  const parsed = I.parseHostedGitSource(gitlabRow.source)
+  const rollbackFetch = async (url) => {
+    if (url.includes('/repository/commits')) return jsonResponse([{ id: SHA_A }, { id: SHA_B }])
+    if (url.includes('/' + SHA_A + '/')) return jsonResponse({ name: 'dsh-demo', version: '1.1.0', dsh: { bundle: {} } })
+    if (url.includes('/' + SHA_B + '/')) return jsonResponse({ name: 'dsh-demo', version: '1.0.0', dsh: { bundle: {} } })
+    throw new Error('unexpected URL ' + url)
+  }
+  assert.equal(await I.findGitRollbackSpec(gitlabRow, parsed, rollbackFetch), 'gitlab:group/project#' + SHA_B)
+})
+
+test('enable payload parser handles success, failures and native pending builds', () => {
+  assert.deepEqual(I.parseEnablePayload({ ok: true, value: { application: 'applied', changed: true, enabled: true } }), {
+    ok: true, application: 'applied', changed: true, restart: false, overridden: false, pendingBuilds: [],
+  })
+  assert.equal(I.parseEnablePayload({ result: { application: 'restart-required', changed: true } }).restart, true)
+  assert.equal(I.parseEnablePayload({ value: { application: 'overridden', changed: true } }).overridden, true)
+  const refused = I.parseEnablePayload({ application: 'failed', changed: false, error: { code: 'bundle-in-use', diagnostic: 'still running' } })
+  assert.equal(refused.ok, false)
+  assert.equal(refused.error.code, 'bundle-in-use')
+  assert.equal(I.normalizeError(refused.error).detail, 'still running')
+  const noError = I.parseEnablePayload({ result: { application: 'failed', changed: false } })
+  assert.equal(noError.ok, false)
+  assert.equal(noError.error.code, 'operation-failed')
+  const builds = I.parseEnablePayload({ result: { application: 'pending', pendingBuilds: ['native-addon'] } })
+  assert.equal(builds.ok, false)
+  assert.equal(builds.error.code, 'pending-builds')
+  assert.deepEqual(builds.pendingBuilds, ['native-addon'])
+})
+
+test('auto-update preference round-trips and tolerates unavailable storage', () => {
+  const data = new Map()
+  const storage = {
+    getItem(key) { return data.has(key) ? data.get(key) : null },
+    setItem(key, value) { data.set(key, value) },
+    removeItem(key) { data.delete(key) },
+  }
+  assert.equal(I.readAutoPreference(storage), false)
+  assert.equal(I.writeAutoPreference(storage, true), true)
+  assert.equal(data.get(I.AUTO_UPDATE_KEY), '1')
+  assert.equal(I.readAutoPreference(storage), true)
+  assert.equal(I.writeAutoPreference(storage, false), true)
+  assert.equal(data.has(I.AUTO_UPDATE_KEY), false)
+  assert.equal(I.writeAutoPreference(null, true), false)
+  assert.equal(I.readAutoPreference({ getItem() { throw new Error('blocked') } }), false)
+  assert.equal(I.writeAutoPreference({ setItem() { throw new Error('blocked') } }, true), false)
+})
+
+test('enable/disable receipts localize, summarize and map to row state', () => {
+  const row = I.mapBundleToRow({ name: 'dsh-demo', version: '1.0.0', installed: true, availability: 'profile' })
+  assert.equal(row.switchPhase, null)
+  assert.equal(row.enableNotice, null)
+  assert.equal(I.rowStatusMeta({ ...row, switchPhase: 'enabling' }, tZh).label, '启用中…')
+  assert.equal(I.rowStatusMeta({ ...row, switchPhase: 'disabling' }, tZh).spin, true)
+  assert.equal(I.noticeFor({ notice: { key: 'phaseEnabled' } }, tZh).tone, 'green')
+  assert.equal(I.noticeFor({ notice: { key: 'phaseDisabledRestart' } }, tZh).tone, 'amber')
+  assert.equal(I.noticeFor({ notice: { key: 'phaseEnabledOverridden' } }, tEn).tone, 'amber')
+  const notEffective = I.noticeFor({ notice: { key: 'phaseToggleNotEffective', attempted: true } }, tZh)
+  assert.equal(notEffective.tone, 'red')
+  assert.match(notEffective.text, /启用未生效/)
+  const failed = I.noticeFor({ notice: { key: 'phaseToggleFailed', error: { code: 'busy' } } }, tZh)
+  assert.match(failed.text, /插件管理正忙/)
+  assert.match(I.summarizeToggleRun({ enabled: true, succeeded: 2, restart: 1, failed: 0 }, tZh).text, /已启用 2 个插件.*1 个待重启/)
+  assert.equal(I.summarizeToggleRun({ enabled: false, succeeded: 1, failed: 1 }, tZh).tone, 'bad')
+  assert.equal(I.summarizeToggleRun({ enabled: false, succeeded: 0, failed: 2 }, tEn).tone, 'bad')
+  assert.match(I.summarizeRun({ total: 1, completed: 1, succeeded: 1, restart: 0, failed: 0, stopped: false, automatic: true }, tZh).text, /自动更新：/)
+  assert.equal(I.summarizeToggleRun(null, tZh), null)
+})
+
+test('uninstall payload parser accepts native success shapes and rejects cancelled or failed removals', () => {
+  const applied = I.parseRemovePayload({ ok: true, value: { application: 'applied', changed: true } })
+  assert.equal(applied.ok, true)
+  assert.equal(applied.restart, false)
+  assert.equal(applied.changed, true)
+  const restart = I.parseRemovePayload({ result: { application: 'restart-required', changed: true } })
+  assert.equal(restart.ok, true)
+  assert.equal(restart.restart, true)
+  const overridden = I.parseRemovePayload({ value: { application: 'overridden', changed: true } })
+  assert.equal(overridden.ok, true)
+  assert.equal(overridden.overridden, true)
+  const cancelled = I.parseRemovePayload({ application: 'cancelled', changed: false })
+  assert.equal(cancelled.ok, false)
+  assert.equal(cancelled.error.code, 'cancelled')
+  const failed = I.parseRemovePayload({ result: { application: 'failed', changed: false, error: { code: 'bundle-in-use', diagnostic: 'still mounted' } } })
+  assert.equal(failed.ok, false)
+  assert.equal(failed.error.code, 'bundle-in-use')
+  assert.equal(I.normalizeError(failed.error).detail, 'still mounted')
+  const emptyFailure = I.parseRemovePayload({ result: { application: 'failed', changed: false } })
+  assert.equal(emptyFailure.ok, false)
+  assert.equal(emptyFailure.error.code, 'operation-failed')
+})
+
+test('select-first-five follows the current row order and skips self or busy rows', () => {
+  const rows = [
+    { name: 'dsh-plugin-oneclick-update' },
+    { name: 'alpha' },
+    { name: 'busy-updating', phase: 'updating' },
+    { name: 'busy-removing', phase: 'removing' },
+    { name: 'beta', removable: false, enabled: false },
+    { name: 'gone', phase: 'removed' },
+    { name: 'switching', switchPhase: 'enabling' },
+    { name: 'gamma' },
+    { name: 'alpha' },
+    { name: 'delta' },
+    { name: 'epsilon' },
+    { name: 'zeta' },
+  ]
+  assert.deepEqual(I.pickFirstSelectableRows(rows, 5, 'dsh-plugin-oneclick-update'), ['alpha', 'beta', 'gamma', 'delta', 'epsilon'])
+  assert.deepEqual(I.pickFirstSelectableRows(rows, 2, 'dsh-plugin-oneclick-update'), ['alpha', 'beta'])
+  assert.deepEqual(I.pickFirstSelectableRows([{ name: 'only' }, { name: 'self' }], 5, 'self'), ['only'])
+  assert.deepEqual(I.pickFirstSelectableRows([], 5, 'self'), [])
+  assert.deepEqual(I.pickFirstSelectableRows(rows, 0, 'dsh-plugin-oneclick-update'), [])
+})
+
+test('bundle rows keep native removable metadata and uninstall eligibility protects this plugin', () => {
+  const row = I.mapBundleToRow({
+    name: 'dsh-demo', version: '1.0.0', installed: true, availability: 'profile',
+    removable: true, readOnlyReason: null,
+  })
+  assert.equal(row.removable, true)
+  assert.equal(row.readOnlyReason, null)
+  const locked = I.mapBundleToRow({
+    name: 'dsh-builtin', version: '1.0.0', installed: true, availability: 'profile',
+    removable: false, readOnlyReason: 'built in',
+  })
+  assert.equal(locked.removable, false)
+  assert.equal(locked.readOnlyReason, 'built in')
+  assert.equal(I.canUninstallRow(row), true)
+  assert.equal(I.canUninstallRow(locked), false)
+  assert.equal(I.canUninstallRow({ ...row, name: 'dsh-plugin-oneclick-update' }), false)
+  assert.equal(I.canUninstallRow({ ...row, removable: undefined }), false)
+  assert.equal(I.canUninstallRow(null), false)
+})
+
+test('uninstall notices, errors and summaries localize', () => {
+  assert.match(I.noticeFor({ notice: { key: 'phaseRemoving' } }, tZh).text, /正在卸载/)
+  assert.equal(I.noticeFor({ notice: { key: 'phaseRemoved' } }, tEn).tone, 'green')
+  assert.match(I.describeError({ code: 'not-removable' }, tZh), /不能卸载/)
+  assert.match(I.describeError({ code: 'stop-profile' }, tZh), /重启 DSH/)
+  assert.match(I.describeError({ code: 'cancelled' }, tEn), /cancelled/i)
+  const ok = I.summarizeRemoveRun({ succeeded: 2, restart: 1, failed: 0 }, tZh)
+  assert.equal(ok.tone, 'ok')
+  assert.match(ok.text, /成功移除 2 个插件/)
+  assert.match(ok.text, /重启/)
+  const partial = I.summarizeRemoveRun({ succeeded: 1, restart: 0, failed: 1 }, tZh)
+  assert.equal(partial.tone, 'bad')
+  assert.match(partial.text, /1 个成功，1 个失败/)
+  const failed = I.summarizeRemoveRun({ succeeded: 0, restart: 0, failed: 2 }, tEn)
+  assert.equal(failed.tone, 'bad')
+  assert.match(failed.text, /2 failed/)
+  assert.equal(I.summarizeRemoveRun(null, tZh), null)
 })
