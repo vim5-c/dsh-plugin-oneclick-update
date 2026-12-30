@@ -82,7 +82,7 @@ npm publish --access public
 npm view dsh-plugin-oneclick-update version
 ```
 
-当前线上版本为 `1.4.0`（`dist-tags.latest` 也是 `1.4.0`）。对于开启了 2FA 且要求暂存发布的 npm 账号，实际发布流程为：
+当前提交暂存版本为 `1.4.1`（`1.4.0` 已在线上）。对于开启了 2FA 且要求暂存发布的 npm 账号，实际发布流程为：
 
 ```powershell
 npm stage publish --access public
@@ -96,6 +96,7 @@ npm stage publish --access public
 | --- | --- | --- | --- |
 | `1.3.0` | 2026-12-30 | `1e876873-c5fd-4852-a712-abb31ed8168e` | 网页批准成功 |
 | `1.4.0` | 2026-12-30 | `640d0ba2-5871-42d1-9cef-c2117c1a59ab` | 网页批准成功，`npm stage list` 返回空列表 |
+| `1.4.1` | 2026-12-30 | `de35e19a-16c5-4de3-b3e1-4d3d7b7724e2` | 已暂存，等待网页批准 |
 
 `npm stage publish` 这条命令在 PowerShell 里会因为 npm 的 `warn stage`（`repository.url` 规范化提示）走 stderr 而显示为“退出码 1”，但同一输出末尾的 `+ dsh-plugin-oneclick-update@1.4.0 (staged with id …)` 说明暂存其实成功了——**以 `npm stage list` 为准**，不要凭退出码重复暂存。
 
