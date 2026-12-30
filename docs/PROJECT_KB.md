@@ -1,7 +1,7 @@
 # 项目知识库：dsh-plugin-oneclick-update（插件一键更新）
 
 > 最近更新：2026-12-30（Asia/Shanghai）。给新开上下文的开发助手使用；先读本文件，再按任务查阅 `README.md`、`docs/PUBLISHING.md` 和源码。
-> 当前版本：**1.3.0**。已发布到 npm，线上 `latest = 1.3.0`。
+> 当前版本：**1.4.0**。已发布到 npm，线上 `latest = 1.4.0`。
 
 ## 1. 项目是什么
 
@@ -26,15 +26,15 @@ DeepSeek Harness（DSH）的 Web UI 插件，在左侧栏增加「插件一键�
 
 | 项 | 状态 |
 | --- | --- |
-| npm `dsh-plugin-oneclick-update` | **1.3.0 已上线，`latest = 1.3.0`**；`npm view dsh-plugin-oneclick-update version dist-tags` 可复核 |
+| npm `dsh-plugin-oneclick-update` | **1.4.0 已上线，`latest = 1.4.0`**（2026-12-30 网页批准暂存 `640d0ba2-5871-42d1-9cef-c2117c1a59ab`）；`npm view dsh-plugin-oneclick-update version dist-tags` 可复核 |
 | npm 暂存队列 | 已清空：`npm stage list dsh-plugin-oneclick-update --json` 返回 `[]` |
-| Git 分支 | 1.3.0 发布记录提交 `5287aab` 已推送到 `origin/main`；本知识库与 `AGENTS.md` 的交接文档提交 **只留在本地**（用户要求不推送，本地 `main` 比 `origin/main` 领先 1 个提交），不要自动 push |
-| Git 标签 | `v1.3.0` 指向版本代码提交 `a889a69`（之后的发布记录与协作文档提交不移动标签） |
+| Git 分支 | `origin/main` = `3daf91c`（1.4.0 功能提交）；交接文档 `d2cf1e4` 已随之推送，**仓库现在是公开的**，写内容时按公开文档对待 |
+| Git 标签 | `v1.4.0` → `3daf91c`；`v1.3.0` 仍指向 `a889a69`，不要移动 |
 | Awesome DSH Plugin | PR `#28074` 已提交且描述同步到 `1.3.0`，**仍为 open、未合并** |
 | PR 校验 | `check` 已通过；`Submission gate` 首次运行失败，原因是当时仓库创建不足 24 小时 |
 | 市场收录生效条件 | `vim5-c/dsh-plugin-oneclick-update` 创建于 `2026-12-29T23:54:32Z`（北京时间 2026-12-30 07:54:32）；到北京时间 **2026-12-31 07:54:32** 才满 24 小时，之后需维护方重新运行校验并审核合并 |
 
-注意：不要重新发布 `1.3.0`（npm 版本不可覆盖），也不要重复创建市场 PR。npm 与 GitHub 均已成功；**只有市场收录 PR 尚未完成**。
+注意：不要重新发布已上线的版本（npm 版本不可覆盖），也不要重复创建市场 PR。`1.4.0` 的 npm 与 GitHub 均已完成；**只有市场收录 PR 尚未合并**。
 
 ## 4. 新上下文启动步骤
 
@@ -174,7 +174,7 @@ npm pack --dry-run
 
 详细步骤和凭证注意事项见 `docs/PUBLISHING.md`，这里只记要点：
 
-1. 改动代码后更新 `package.json` 的 `version`（当前线上 1.3.0，下一版至少 **1.4.0**），并同步 `README.md` 状态、必要时 `docs/PUBLISHING.md`、`submission` YAML 描述。
+1. 改动代码后更新 `package.json` 的 `version`（当前线上 1.4.0，下一版至少 **1.5.0**），并同步 `README.md` 状态、必要时 `docs/PUBLISHING.md`、`submission` YAML 描述。
 2. 跑 `node --check client.js`、`node --test test/updater.test.mjs`、`npm pack --dry-run`；确认包内只有预期文件，不含 `.research`、密钥、token、OTP、临时脚本。`package.json.files` 白名单决定发布内容。
 3. Git：`git add` 预期文件 → commit → `git push origin main`；新版本另打 tag（如 `v1.4.0`）并推送。网络偶发 443 超时重试即可；**绝不把 token/OTP 写入命令输出、文档或聊天**。仓库当前 remote `origin` 指向 `https://github.com/vim5-c/dsh-plugin-oneclick-update.git`。
 4. npm 账号 `w-b` 使用 2FA/staged publishing：直接 `npm publish --access public` 曾因需要 2FA bypass 返回 403。实际可用：
@@ -192,13 +192,13 @@ npm pack --dry-run
 - **不会**自动启用/停用插件、不会自动安装脚本、不会直接写 Profile、不会恢复插件用户数据。
 - `one-click select five` 按**当前可见列表顺序**，不是名称/版本排序；筛选、当前页签会影响结果；只在批量模式生效；当前列表可选项不足 5 就全选。已有选择时按钮显示「再选五个」，继续选中后面未选的 5 个并保留旧选择（承接续选，不再替换）；清空靠「清空选择」/退出批量/重新扫描。
 - 默认批量模式关闭；不显示 checkbox，避免界面臃肿——这是用户特意要求。
-- 自动更新默认关闭；状态只保存在浏览器本地存储，不写入 Profile/仓库；打开面板才触发，不后台轮询。
+- 自动更新默认关闭；含义是**本插件更新自己**（`runSelfUpdate`，其他插件永不自动更新）；状态只保存在浏览器本地存储 `dsh-plugin-oneclick-update.auto-self-update`，不写入 Profile/仓库；打开面板才触发，不后台轮询；自我更新会重载面板界面。
 - 强制结束进程/断电时 `beforeunload` 无法保证；界面只能提示保持 DSH 打开，并在重新打开后重试。
 - 不要把 UI 提示写死 GitHub；GitLab/Bitbucket 用 `{provider}` 平台名（已有回归测试）。
-- 不要动已有的 `1.3.0` tag 指向 `a889a69`；发布记录提交在 tag 之后是正常的。
+- 不要动已有的 `1.3.0` tag（指向 `a889a69`）；`v1.4.0` 指向 `3daf91c`。发布记录/文档提交在 tag 之后是正常的。
 - Awesome PR 未合并前，插件市场索引不保证已显示；用户此前已确认无需重复发布 npm 或重建 PR，卡点仅是时间门槛 + 维护方审核。
 
 ## 12. 当前待办
 
-- [ ] 关注 Awesome DSH Plugin PR `#28074`（open）；仓库满 24 小时后让 `Submission gate` 重跑，等待维护方审核合并。npm、GitHub、tag 已完成。
-- [ ] 没有其他功能性待办；用户如提出 1.4.0 改动，按第 10 节 bump 版本、测试、发布、推送，不覆盖 1.3.0。
+- [ ] 关注 Awesome DSH Plugin PR `#28074`（open）；仓库满 24 小时（北京时间 2026-12-31 07:54 之后）让 `Submission gate` 重跑，并把 PR 描述同步到 `1.4.0`，等待维护方审核合并。`1.4.0` 的 npm、GitHub、tag 已完成。
+- [ ] 没有其他功能性待办；用户如提出新改动，按第 10 节 bump 版本、测试、发布、推送，不覆盖已上线版本。

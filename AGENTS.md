@@ -8,8 +8,8 @@ This project is a DSH Web UI plugin. **Before editing, read `docs/PROJECT_KB.md`
 
 - GitHub: https://github.com/vim5-c/dsh-plugin-oneclick-update
 - npm: `dsh-plugin-oneclick-update`
-- Current version: **1.3.0** (published, `latest = 1.3.0`)
-- Release-time code head on `main`: `5287aab` (pushed); tag `v1.3.0` intentionally stays at `a889a69` (version code commit). The handoff KB/AGENTS commit is **local only and must not be pushed** unless the user explicitly asks (their instruction: keep it for personal use).
+- Current version: **1.4.0** (published 2026-12-30, `latest = 1.4.0`)
+- Release-time code head on `main`: `3daf91c` (pushed); tag `v1.4.0` points at `3daf91c`. `v1.3.0` still points at `a889a69` — do not move it. The handoff KB/AGENTS docs (`d2cf1e4`) are now pushed too (the 1.4.0 feature commit touched them), so `main` is public including these notes; keep them factual.
 
 ## Start every new context with
 

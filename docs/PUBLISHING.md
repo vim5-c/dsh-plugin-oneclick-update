@@ -82,13 +82,22 @@ npm publish --access public
 npm view dsh-plugin-oneclick-update version
 ```
 
-当前线上版本为 `1.3.0`（`dist-tags.latest` 也是 `1.3.0`）。对于开启了 2FA 且要求暂存发布的 npm 账号，实际发布流程为：
+当前线上版本为 `1.4.0`（`dist-tags.latest` 也是 `1.4.0`）。对于开启了 2FA 且要求暂存发布的 npm 账号，实际发布流程为：
 
 ```powershell
 npm stage publish --access public
 ```
 
-命令提交成功后，记录返回的 stage id。随后在 npm 网页 **Settings → Staged Packages** 点击 **Approve**，按页面提示用账号已绑定的安全密钥/通行密钥批准；也可以在有 2FA 凭据的终端执行 `npm stage approve <stage-id>`。本次 `1.3.0` 的 stage id 为 `1e876873-c5fd-4852-a712-abb31ed8168e`，已在网页批准成功，`npm stage list dsh-plugin-oneclick-update` 返回空列表。
+命令提交成功后，记录返回的 stage id。随后在 npm 网页 **Settings → Staged Packages** 点击 **批准**，按页面提示用账号已绑定的安全密钥/通行密钥批准；也可以在有 2FA 凭据的终端执行 `npm stage approve <stage-id>`。
+
+发布记录：
+
+| 版本 | 日期 | stage id | 结果 |
+| --- | --- | --- | --- |
+| `1.3.0` | 2026-12-30 | `1e876873-c5fd-4852-a712-abb31ed8168e` | 网页批准成功 |
+| `1.4.0` | 2026-12-30 | `640d0ba2-5871-42d1-9cef-c2117c1a59ab` | 网页批准成功，`npm stage list` 返回空列表 |
+
+`npm stage publish` 这条命令在 PowerShell 里会因为 npm 的 `warn stage`（`repository.url` 规范化提示）走 stderr 而显示为“退出码 1”，但同一输出末尾的 `+ dsh-plugin-oneclick-update@1.4.0 (staged with id …)` 说明暂存其实成功了——**以 `npm stage list` 为准**，不要凭退出码重复暂存。
 
 注意：
 
@@ -138,7 +147,7 @@ Awesome DSH Plugin 的收录方式是：向 [awesome-dsh-plugin/awesome-dsh-plug
 - [x] `package.json` 的 `name`、`version`、`author`、`repository`、`license` 已更新；当前仓库版本 `1.3.0` 与 npm 线上版本一致。
 - [x] `npm pack --dry-run` 只包含预期的插件运行与说明文件，不包含 `.research`、真实用户数据或密钥。
 - [x] GitHub 仓库公开、默认分支为 `main`、已添加 `dsh-plugin` Topic。
-- [x] `npm view dsh-plugin-oneclick-update version` 返回已发布版本 `1.3.0`，且 `dist-tags.latest` 为 `1.3.0`。
+- [x] `npm view dsh-plugin-oneclick-update version` 返回已发布版本 `1.4.0`，且 `dist-tags.latest` 为 `1.4.0`。
 - [x] 市场 YAML 位于 `data/plugins/<owner>__<repo>.yml`，且描述是一行句子。
 - [x] PR 只新增该 YAML 文件，没有手改生成的 README。
 
@@ -148,3 +157,11 @@ Awesome DSH Plugin 的收录方式是：向 [awesome-dsh-plugin/awesome-dsh-plug
 - **为什么 `icon` 没填？** Awesome 的市场卡片图标只接收托管在 GitHub 的 PNG/JPG/WebP 位图，不接受 SVG。当前的 `icon.svg` 是 DSH 插件图标；以后把 180×180 的 PNG 放到仓库 `assets/icon-180.png`，再在 YAML 增加 `icon:` 即可。
 - **需要 `tarball` 字段吗？** 不需要。本插件可以从 npm 或 GitHub 安装，`tarball` 仅用于无法从源码安装的预构建包。
 - **发布后如何让本插件自己更新？** 发布到 npm 后，用 npm 重新安装一次，使 Profile 中记录的来源变成 `dsh-plugin-oneclick-update@1.3.0`（而不是本地 `link:` 路径），之后它就能检查并更新自己在 npm 上的新版本。
+  从 `1.4.0` 起，面板顶部「自动更新」开关就是**本插件更新自己**：开启后下次进面板检测到新的兼容正式版会自动升级并重载面板。首次从本地 `link:` 来源换到 npm 来源仍需手动装一次。
+
+## 本机网络踩坑（2026-12-30 记录）
+
+- 这台机器上 `github.com` 的 DNS 有时会解析到连不通的 `20.247.166.64`，导致 `git push` 报 `Failed to connect to github.com port 443`，而 `api.github.com`、`raw.githubusercontent.com` 正常。
+- 排查顺序：`Resolve-DnsName github.com` 看解析结果 → 用 `curl --resolve github.com:443:<候选IP>` 逐个试（`20.205.243.166`、`140.82.121.4` 当时可用）→ 临时 `git config --local http.curloptResolve "github.com:443:<可用IP>"` 再推，推完 `--unset` 掉，不要把固定 IP 长期写进仓库配置。
+- 网络彻底不通时可以先走 npm（注册表可达即可），GitHub 稍后补推；也可用 GitHub MCP 通道提交小文件，但**大文件不要走 MCP**（`client.js` 17 万字符，会整份穿过模型上下文，既慢又容易出错）。
+- `git push` 弹出 git-credential-manager 的 “Connect to GitHub” 时，选 **Sign in with your browser**（GitHub 已在浏览器登录时最省事）；不要连点，重复触发会叠出多个授权窗。
