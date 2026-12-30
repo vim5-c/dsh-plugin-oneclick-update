@@ -2,7 +2,7 @@
 
 本插件已经具备发布所需的 npm 包结构、DSH Bundle 声明、客户端入口、图标与 MIT 许可证。发布到社区插件市场需要先公开 GitHub 仓库并发布 npm 包，然后向 **Awesome DSH Plugin** 提交一个 YAML 文件；市场页面会根据仓库与 npm 数据生成。
 
-> 当前发布状态（2026-12-30，Asia/Shanghai）：GitHub 仓库 [vim5-c/dsh-plugin-oneclick-update](https://github.com/vim5-c/dsh-plugin-oneclick-update) 已公开并推送，`main` 位于 `a889a69`（`feat: add dedicated batch mode, select-first-five, and batch uninstall`），标签 `v1.3.0` 已推送。npm 包 [dsh-plugin-oneclick-update](https://www.npmjs.com/package/dsh-plugin-oneclick-update) 已上线 **`1.3.0` 且 `latest` 为 `1.3.0`**；该版本在自动更新、启停/批量操作与 GitLab/Bitbucket 来源之上，新增了专用批量设置模式、按当前排列顺序一键选五个，以及带确认与进度提示的批量卸载。发布采用 npm staged publishing（暂存发布），并由账号 `w-b` 在 npm 网页用已绑定的安全密钥批准，暂存队列已清空。Awesome DSH Plugin 收录 [PR #28074](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/28074) 已提交并已更新描述；PR 仍开放，`Submission gate` 可能因仓库创建不足 1 天而暂时失败，该检查会自动重跑，无需重复提交；合并时间由市场维护方决定。
+> 当前发布状态（2026-12-30，Asia/Shanghai）：GitHub 仓库 [vim5-c/dsh-plugin-oneclick-update](https://github.com/vim5-c/dsh-plugin-oneclick-update) 已公开并推送，版本代码提交为 `a889a69`（`feat: add dedicated batch mode, select-first-five, and batch uninstall`），标签 `v1.3.0` 已推送；`main` 之后仅追加了发布记录文档提交。npm 包 [dsh-plugin-oneclick-update](https://www.npmjs.com/package/dsh-plugin-oneclick-update) 已上线 **`1.3.0` 且 `latest` 为 `1.3.0`**；该版本在自动更新、启停/批量操作与 GitLab/Bitbucket 来源之上，新增了专用批量设置模式、按当前排列顺序一键选五个，以及带确认与进度提示的批量卸载。发布采用 npm staged publishing（暂存发布），并由账号 `w-b` 在 npm 网页用已绑定的安全密钥批准，暂存队列已清空。Awesome DSH Plugin 收录 [PR #28074](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/28074) 已提交并已更新描述；PR 仍开放，`Submission gate` 可能因仓库创建不足 1 天而暂时失败，该检查会自动重跑，无需重复提交；合并时间由市场维护方决定。
 
 ## 无法直接访问 GitHub 时：先只发 npm
 
@@ -98,7 +98,7 @@ npm stage publish --access public
 
 本次 `1.3.0` 的实际发布结果：
 
-1. `v1.3.0` 的 GitHub `main` 提交为 `a889a69`，标签 `v1.3.0` 已推送；npm 包 `dsh-plugin-oneclick-update@1.3.0` 的 tarball 为 `https://registry.npmjs.org/dsh-plugin-oneclick-update/-/dsh-plugin-oneclick-update-1.3.0.tgz`，共 11 个文件。
+1. `v1.3.0` 的版本代码提交为 `a889a69`，标签 `v1.3.0` 指向该提交；之后 `main` 追加了 `5f17162` 的发布记录文档更新。npm 包 `dsh-plugin-oneclick-update@1.3.0` 的 tarball 为 `https://registry.npmjs.org/dsh-plugin-oneclick-update/-/dsh-plugin-oneclick-update-1.3.0.tgz`，共 11 个文件。
 2. 用 `npm view dsh-plugin-oneclick-update version dist-tags` 确认返回 `1.3.0`、`latest: 1.3.0`。
 3. 市场 PR #28074 的描述已同步到 `v1.3.0` 的能力与发布状态；合并前继续保持关注即可，不需要为 npm 发布重复创建 PR。
 
