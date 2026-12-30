@@ -1,10 +1,12 @@
 # 插件一键更新（dsh-plugin-oneclick-update）
 
-站在 DSH 原生插件管理能力之上的更新、启停与卸载面板：打开左侧栏 **插件一键更新**，自动检查当前 Profile 中已安装插件的版本，点一次即可逐个升级，或启用、停用、卸载单个/勾选的插件；还可以开启自动更新（本插件自动更新自己），并用专用批量设置按排列顺序一键选五个（可连点续选）。当前版本 `1.4.0`。
+站在 DSH 原生插件管理能力之上的更新、启停与卸载面板：打开左侧栏 **插件一键更新**，自动检查当前 Profile 中已安装插件的版本，点一次即可逐个升级，或启用、停用、卸载单个/勾选的插件；还可以开启自动更新（本插件自动更新自己），并用专用批量设置按排列顺序一键选五个（可连点续选）。当前版本 `1.4.1`。
+
+> 1.4.1 变化：批量更新/启用/停用/卸载新增**强制终止**按钮（在「停止后续」旁边）——停止后续 = 等当前插件处理完再停；强制终止 = 面板不再等待回执、直接结束队列。两者都**不能取消 DSH 内部已在进行的操作**，终止后请重新检查确认状态。进度提示补充「单个插件可能需要几分钟，请耐心等待」，卸载进度同样显示等待说明。
 
 > 1.4.0 变化：① 顶部「自动更新」开关重新定义为**本插件自动更新自己**——开启后每次进面板检测到新的兼容正式版即自动升级自身（会重新加载面板界面），其他插件一律不再被自动批量更新，恢复为手动更新；本插件行同时解锁手动「更新」按钮（启用/停用/卸载自己仍然禁止）。② 批量模式的「一键选五个」改为**可连点续选**：再点变「再选五个」，按列表顺序继续选后面 5 个并保留已选。
 
-> 发布状态：`1.4.0` 已于 2026-12-30 发布到 npm（`latest`），GitHub `main` 与 `v1.4.0` 标签已推送；升级前请以 `npm view dsh-plugin-oneclick-update version` 为准。
+> 发布状态：`1.4.0` 与 `1.4.1` 已于 2026-12-30 发布到 npm（`latest`）；升级前请以 `npm view dsh-plugin-oneclick-update version` 为准。
 
 ## 支持哪些来源
 
@@ -38,7 +40,7 @@ GitHub、GitLab、Bitbucket 的 Git 来源都会检查：目标 `package.json` �
 
 ## 安装
 
-已在 npm 发布 [dsh-plugin-oneclick-update](https://www.npmjs.com/package/dsh-plugin-oneclick-update)，当前线上版本为 `1.4.0`。在 DSH 插件管理/市场中按包名安装即可：
+已在 npm 发布 [dsh-plugin-oneclick-update](https://www.npmjs.com/package/dsh-plugin-oneclick-update)，当前线上版本为 `1.4.1`。在 DSH 插件管理/市场中按包名安装即可：
 
 ```powershell
 dsh plugin --profile web add dsh-plugin-oneclick-update
@@ -99,7 +101,7 @@ node --test test/updater.test.mjs
 
 ## 发布到插件市场
 
-插件已发布到 [npm](https://www.npmjs.com/package/dsh-plugin-oneclick-update)，当前线上版本为 `v1.4.0`；GitHub `main` 与 `v1.4.0` 标签已推送，并已向 Awesome DSH Plugin 提交 [收录 PR #28074](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/28074)，PR 描述已同步到这一版本，目前等待维护方审核和校验。发布步骤、状态与自检清单见 [docs/PUBLISHING.md](docs/PUBLISHING.md)；市场条目位于 `submission/vim5-c__dsh-plugin-oneclick-update.yml`。
+插件已发布到 [npm](https://www.npmjs.com/package/dsh-plugin-oneclick-update)，当前线上版本为 `v1.4.1`；GitHub `main` 与 `v1.4.1` 标签已推送，并已向 Awesome DSH Plugin 提交 [收录 PR #28074](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/28074)，PR 描述已同步到这一版本，目前等待维护方审核和校验。发布步骤、状态与自检清单见 [docs/PUBLISHING.md](docs/PUBLISHING.md)；市场条目位于 `submission/vim5-c__dsh-plugin-oneclick-update.yml`。
 
 ## 许可证
 
