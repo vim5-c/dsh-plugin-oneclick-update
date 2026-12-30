@@ -1,0 +1,58 @@
+# AGENTS.md — dsh-plugin-oneclick-update handoff
+
+This project is a DSH Web UI plugin. **Before editing, read `docs/PROJECT_KB.md`** (architecture, native API contracts, constraints, release flow). For release work also read `docs/PUBLISHING.md`.
+
+## Project location
+
+`D:\新建文件夹 (2)\dsh-plugin-oneclick-update`
+
+- GitHub: https://github.com/vim5-c/dsh-plugin-oneclick-update
+- npm: `dsh-plugin-oneclick-update`
+- Current version: **1.3.0** (published, `latest = 1.3.0`)
+- Release-time code head on `main`: `5287aab` (pushed); tag `v1.3.0` intentionally stays at `a889a69` (version code commit). The handoff KB/AGENTS commit is **local only and must not be pushed** unless the user explicitly asks (their instruction: keep it for personal use).
+
+## Start every new context with
+
+```powershell
+cd 'D:\新建文件夹 (2)\dsh-plugin-oneclick-update'
+git status --short --branch
+node --check client.js
+node --test test/updater.test.mjs
+```
+
+Baseline: 36 tests pass. Repo should be clean. Read `docs/PROJECT_KB.md` before touching code.
+
+## Hard product constraints (user-requested)
+
+- Batch mode is **off by default**. Checkboxes and batch action bar appear only after clicking **批量设置**; exiting clears selection. Do not make checkboxes always visible.
+- **一键选五个** selects the first 5 selectable plugins in the **current visible list order** (after search/status filter), skips self/busy/protected rows, fills fewer if fewer are available, and replaces prior selection.
+- Uninstall is available only from batch mode, always requires an explicit confirmation modal listing plugins/versions and warning about irreversible effects, and must use native `removeBundle` with progress/summary/restart guidance.
+- Auto-update defaults off; preference is browser-local only (`dsh-plugin-oneclick-update.auto-update`); only updates compatible stable updates; never auto-enables/disables plugins or updates local-link/file sources.
+- The plugin must protect itself: no self check/disable/update/uninstall in the panel; direct users to 「插件监管中心」.
+- Updates/toggles/uninstalls show “keep DSH open” protection plus `beforeunload`; do not claim this prevents force-kill/power loss.
+- Never auto-approve or run plugin install scripts; never write Profile config directly; delegate to native `pluginManager`.
+
+## Code conventions and traps
+
+- `client.js` is a single browser module loaded via `window.__ModuleLoader__.load({ id, factory(require) { ... } })`. **No JSX, no TypeScript, no top-level ESM imports in client.js**; use `React.createElement` (`h`). Host `index.js` is intentionally a no-op.
+- All UI text lives in `STRINGS.zh` and `STRINGS.en`. Add both, with identical interpolation placeholders; tests enforce parity.
+- Pure helpers are attached to `internals` at the end of `client.js` and tested by `test/updater.test.mjs` (which imports client.js with a fake module loader and React mock). Add tests for logic changes.
+- Native `listBundles` requires an argument object: `listBundles({})` for all bundles, `listBundles({ names: [name] })` for one. This was a real bug; do not drop the `{}`.
+- Remote responses can be direct or wrapped; parse through `unwrapRemote`, `extractEntries`, `parseUpdatePayload`, `parseEnablePayload`, `parseRemovePayload`, and verify actual state via `fetchBundle`.
+- Unpinned Git source updates are remove+install with an exact new SHA; rollback candidate is searched in the last 20 commits of package.json history. Only GitHub/GitLab.com/Bitbucket.org are supported; local link/file and custom hosts are skipped with manual guidance. Provider notice strings use `{provider}` (never hardcode GitHub).
+- Git-update live checks use public APIs; GitHub path was live-tested, GitLab/Bitbucket are covered by unit tests/reused flow.
+
+## Release / publish (do not repeat mistakes)
+
+- **1.3.0 is already live on npm and tagged.** Never republish an existing npm version; bump `package.json` (e.g. 1.4.0) and update README/PUBLISHING before a new release.
+- Before release: `node --check client.js`, `node --test test/updater.test.mjs`, `npm pack --dry-run`. Package `files` is a whitelist; keep `.research`, temp scripts, `.tgz`, tokens/OTPs out of Git and npm.
+- npm account `w-b` requires 2FA/staged publishing for this setup: plain `npm publish --access public` returned 403. Use `npm stage publish --access public`, then approve the staged version on npm `Settings → Staged Packages` with the user's security key/passkey (or `npm stage approve <stage-id>` with proper 2FA). Verify with `npm view dsh-plugin-oneclick-update version dist-tags` and `npm stage list dsh-plugin-oneclick-update --json`. **Never print, save, or commit tokens/OTPs; user interaction is required for auth.**
+- Push `main` and a new tag to `origin` (GitHub). Network 443 timeouts happened; retry. Do not move `v1.3.0` tag.
+
+## Marketplace status (as of 2026-12-30)
+
+- Awesome DSH Plugin PR **#28074** is open and **not merged**. `check` passed; `Submission gate` failed because the GitHub repo was created at `2026-12-29T23:54:32Z` and was under 24h old at check time (eligible after **2026-12-31 07:54:32 Asia/Shanghai**). It needs a rerun after that and maintainer review/merge. The marketplace index will not include the plugin until merged. Do not recreate the PR or republish npm for this. YAML source: `submission/vim5-c__dsh-plugin-oneclick-update.yml`; upstream path `data/plugins/vim5-c__dsh-plugin-oneclick-update.yml`.
+
+## Current open items
+
+- Only marketplace PR merge/gate rerun is outstanding; no pending code work. If the user asks for a rewrite/feature, work from this folder, bump version only when publishing, run tests, and verify the panel in DSH after UI changes.
