@@ -20,7 +20,7 @@ node --check client.js
 node --test test/updater.test.mjs
 ```
 
-Baseline: 38 tests pass (updated 2026-12-30). Repo should be clean. Read `docs/PROJECT_KB.md` before touching code.
+Baseline: 39 tests pass (updated 2026-12-30). Repo should be clean. Read `docs/PROJECT_KB.md` before touching code.
 
 ## Hard product constraints (user-requested)
 
@@ -30,6 +30,7 @@ Baseline: 38 tests pass (updated 2026-12-30). Repo should be clean. Read `docs/P
 - Auto-update defaults off; preference is browser-local only (`dsh-plugin-oneclick-update.auto-self-update`); it only ever updates **this plugin itself** (compatible stable releases); never auto-updates other plugins or auto-enables/disables anything or updates local-link/file sources.
 - The plugin protects itself except for self-update: no self disable/uninstall in the panel (direct users to 「插件监管中心」); the user explicitly requested (2026-12-30) that 「自动更新」 now means **this plugin updates itself** on next open — other plugins are never auto-updated, and the self row offers a manual Update button via the dedicated `runSelfUpdate` path (`pickSelfAutoCandidate` pure helper gates it).
 - Updates/toggles/uninstalls show “keep DSH open” protection plus `beforeunload`; do not claim this prevents force-kill/power loss.
+- Batch update/toggle/uninstall each offer **强制终止** (force stop) next to 停止后续: it stops the panel *waiting* for a native receipt (`createAbortGuard` + `Promise.race`) and skips the rest — it does **not** cancel work inside DSH, so the note and summary must say DSH may still be finishing and ask for a re-check. Progress notes must also say a single plugin can take several minutes (“请耐心等待”). Requested by the user 2026-12-30.
 - Never auto-approve or run plugin install scripts; never write Profile config directly; delegate to native `pluginManager`.
 
 ## Code conventions and traps

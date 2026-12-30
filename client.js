@@ -66,6 +66,7 @@ window.__ModuleLoader__.load({
         toggleDisableWord: '停用',
         toggleProgressTitle: '正在{action} {name}',
         toggleProgressCount: '第 {current} / {total} 个',
+        toggleProgressWaitSub: '正在通过 DSH 原生插件管理逐个{action}，单个插件可能需要几分钟，请耐心等待并保持 DSH 打开。',
         toggleProgressSub: '正在通过 DSH 原生插件管理逐个{action}，请保持 DSH 打开。',
         toggleSummaryOk: '已{action} {succeeded} 个插件',
         toggleSummaryPartial: '{action}完成：{succeeded} 个成功，{failed} 个失败',
@@ -81,6 +82,8 @@ window.__ModuleLoader__.load({
         primaryRemoving: '卸载中 {current}/{total}',
         stopQueue: '停止后续',
         stopping: '将停止后续',
+        forceAbort: '强制终止',
+        forceAborting: '正在终止…',
         statInstalled: '已安装插件',
         statInstalledSub: '来自当前 DSH Profile',
         statAvailable: '可更新',
@@ -161,13 +164,17 @@ window.__ModuleLoader__.load({
         progressSub: '正在从 v{from} 升级到 v{to}，请停留在本页并保持 DSH 打开。',
         progressSubGit: '正在将 Git 来源固定到 v{to} 的提交并重装升级；期间会短暂移除旧版，失败时自动恢复，请停留在本页并保持 DSH 打开。',
         progressStopNote: '已选择停止：当前插件处理完成后，将不再继续后面的更新。',
+        progressWaitNote: '批量操作由 DSH 原生插件管理器逐个执行，单个插件可能需要几分钟，请耐心等待并保持 DSH 打开。',
+        progressForceNote: '已强制终止：面板不再等待回执，剩余插件未处理；DSH 后台可能仍在收尾，请稍后重新检查确认状态。',
         progressNote: '更新由 DSH 原生插件管理器逐个执行，失败时会按管理器回执如实提示。',
         summaryOk: '本次更新完成：{succeeded} 个插件已升级',
         summaryPartial: '本次更新完成：{succeeded} 个成功，{failed} 个失败',
         summaryFailed: '本次更新未成功：{failed} 个失败',
         summaryStopped: '已停止后续更新：已完成 {completed}/{total} 个',
+        summaryAborted: '已强制终止：已完成 {completed}/{total} 个，剩余未处理',
         summaryRestartPart: '，其中 {count} 个待重启生效',
         removeWaitTitle: '正在卸载，请不要关闭 DSH',
+        removeProgressWaitSub: '正在通过 DSH 原生插件管理移除依赖，单个插件可能需要几分钟，请耐心等待；完成后若提示需要重启，请重启 DSH。',
         removeWaitSub: '请停留在本页面，不要跳转到对话框、关闭窗口或刷新页面；等待卸载完成后再离开。',
         removeProgressTitle: '正在卸载 {name}',
         removeProgressSub: '正在通过 DSH 原生插件管理移除依赖；完成后若提示需要重启，请重启 DSH。',
@@ -259,6 +266,7 @@ window.__ModuleLoader__.load({
         toggleDisableWord: 'Disable',
         toggleProgressTitle: '{action} {name}',
         toggleProgressCount: 'Item {current} of {total}',
+        toggleProgressWaitSub: 'Applying {action} one by one through the native DSH Plugin Manager. A single plugin can take several minutes — please wait and keep DSH open.',
         toggleProgressSub: 'Applying {action} one by one through the native DSH Plugin Manager. Keep DSH open.',
         toggleSummaryOk: '{action} finished: {succeeded} plugin(s)',
         toggleSummaryPartial: '{action} finished: {succeeded} succeeded, {failed} failed',
@@ -274,6 +282,8 @@ window.__ModuleLoader__.load({
         primaryRemoving: 'Uninstalling {current}/{total}',
         stopQueue: 'Stop after current',
         stopping: 'Stopping after current',
+        forceAbort: 'Force stop',
+        forceAborting: 'Stopping…',
         statInstalled: 'Installed plugins',
         statInstalledSub: 'In the current DSH profile',
         statAvailable: 'Updates available',
@@ -355,12 +365,16 @@ window.__ModuleLoader__.load({
         progressSubGit: 'Pinning the Git source to the v{to} commit and reinstalling. The old version is briefly removed and restored automatically if this fails; stay on this page and keep DSH open.',
         progressStopNote: 'Stop requested: no further plugins will be updated after the current one finishes.',
         progressNote: 'Updates run one by one through the native DSH Plugin Manager. Failures follow its reported receipt.',
+        progressWaitNote: 'Batch operations run one by one through the native DSH Plugin Manager. A single plugin can take several minutes — please wait and keep DSH open.',
+        progressForceNote: 'Force stopped: the panel no longer waits for receipts and remaining plugins were skipped. DSH may still be finishing work in the background — re-check later to confirm state.',
         summaryOk: 'Update run finished: {succeeded} plugin(s) upgraded',
         summaryPartial: 'Update run finished: {succeeded} succeeded, {failed} failed',
         summaryFailed: 'Update run failed: {failed} failed',
         summaryStopped: 'Stopped remaining updates: {completed}/{total} processed',
+        summaryAborted: 'Force stopped: {completed}/{total} processed, the rest were skipped',
         summaryRestartPart: ', {count} waiting for a restart',
         removeWaitTitle: 'Uninstalling — do not close DSH',
+        removeProgressWaitSub: 'Removing the dependency through the native DSH Plugin Manager. A single plugin can take several minutes — please wait. If a restart is reported, restart DSH afterwards.',
         removeWaitSub: 'Stay on this page. Do not switch to the chat, close the window, or refresh until uninstall finishes.',
         removeProgressTitle: 'Uninstalling {name}',
         removeProgressSub: 'Removing the dependency through the native DSH Plugin Manager. If a restart is reported, restart DSH afterwards.',
@@ -1166,6 +1180,28 @@ window.__ModuleLoader__.load({
       return new Promise((resolve) => setTimeout(resolve, ms))
     }
 
+    // createAbortGuard: a promise-based switch used to stop waiting on a native
+    // call that has already been handed to DSH. Aborting only means "the panel
+    // stops waiting" — the native operation may still be running in DSH.
+    function createAbortGuard() {
+      let rejectFn = null
+      const promise = new Promise((_, reject) => {
+        rejectFn = reject
+      })
+      promise.catch(() => {})
+      return {
+        promise,
+        abort() {
+          if (!rejectFn) return
+          const error = new Error('aborted')
+          error.code = 'aborted'
+          const reject = rejectFn
+          rejectFn = null
+          reject(error)
+        },
+      }
+    }
+
     function formatChecked(timestamp, t) {
       if (!timestamp) return t('footerNever')
       let locale = 'zh-CN'
@@ -1286,13 +1322,14 @@ window.__ModuleLoader__.load({
     function summarizeRun(run, t) {
       if (!run) return null
       let text
-      if (run.stopped) text = t('summaryStopped', { completed: run.completed, total: run.total })
+      if (run.aborted) text = t('summaryAborted', { completed: run.completed, total: run.total })
+      else if (run.stopped) text = t('summaryStopped', { completed: run.completed, total: run.total })
       else if (run.failed > 0 && run.succeeded > 0) text = t('summaryPartial', { succeeded: run.succeeded, failed: run.failed })
       else if (run.failed > 0) text = t('summaryFailed', { failed: run.failed })
       else text = t('summaryOk', { succeeded: run.succeeded })
       if (!run.stopped && run.restart > 0) text += t('summaryRestartPart', { count: run.restart })
       if (run.automatic) text = t('autoSummaryPrefix') + text
-      return { tone: run.failed > 0 ? 'bad' : run.stopped ? 'warn' : 'ok', text }
+      return { tone: run.failed > 0 ? 'bad' : run.stopped || run.aborted ? 'warn' : 'ok', text }
     }
 
     function summarizeToggleRun(run, t) {
@@ -1301,9 +1338,10 @@ window.__ModuleLoader__.load({
       let text
       if (run.failed > 0 && run.succeeded > 0) text = t('toggleSummaryPartial', { action, succeeded: run.succeeded, failed: run.failed })
       else if (run.failed > 0) text = t('toggleSummaryFailed', { action, failed: run.failed })
+      else if (run.aborted) text = t('summaryAborted', { completed: run.completed, total: run.total })
       else text = t('toggleSummaryOk', { action, succeeded: run.succeeded })
       if (run.restart > 0) text += t('summaryRestartPart', { count: run.restart })
-      return { tone: run.failed > 0 ? 'bad' : 'ok', text }
+      return { tone: run.failed > 0 ? 'bad' : run.aborted ? 'warn' : 'ok', text }
     }
 
     function summarizeRemoveRun(run, t) {
@@ -1311,9 +1349,10 @@ window.__ModuleLoader__.load({
       let text
       if (run.failed > 0 && run.succeeded > 0) text = t('removeSummaryPartial', { succeeded: run.succeeded, failed: run.failed })
       else if (run.failed > 0) text = t('removeSummaryFailed', { failed: run.failed })
+      else if (run.aborted) text = t('summaryAborted', { completed: run.completed, total: run.total })
       else text = t('removeSummaryOk', { succeeded: run.succeeded })
       if (run.restart > 0) text += t('summaryRestartPart', { count: run.restart })
-      return { tone: run.failed > 0 ? 'bad' : 'ok', text }
+      return { tone: run.failed > 0 ? 'bad' : run.aborted ? 'warn' : 'ok', text }
     }
 
     function restoreSucceeded(restore) {
@@ -1534,6 +1573,7 @@ window.__ModuleLoader__.load({
 }
 .ocu-btn.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--ocu-red) 14%, var(--ocu-surface)); border-color: color-mix(in srgb, var(--ocu-red) 48%, var(--ocu-border)); }
 .ocu-btn.small { min-height: 32px; padding: 5px 12px; border-radius: 9px; font-size: 12px; }
+.ocu-progress-actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ocu-auto {
   display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 5px 11px;
   border-radius: 11px; border: 1px solid var(--ocu-border); background: var(--ocu-surface); color: var(--ocu-text);
@@ -1987,6 +2027,7 @@ window.__ModuleLoader__.load({
       const [running, setRunning] = useState(false)
       const [progress, setProgress] = useState(null)
       const [stopRequested, setStopRequestedState] = useState(false)
+      const [aborted, setAborted] = useState(false)
       const [lastRun, setLastRun] = useState(null)
       const [toggleProgress, setToggleProgress] = useState(null)
       const [lastToggleRun, setLastToggleRun] = useState(null)
@@ -2002,6 +2043,7 @@ window.__ModuleLoader__.load({
       const togglingRef = useRef(false)
       const removingRef = useRef(false)
       const autoAttemptedRef = useRef(false)
+      const abortGuardRef = useRef(null)
       const stopRequestedRef = useRef(false)
       const mountedRef = useRef(true)
       const scanGenRef = useRef(0)
@@ -2364,6 +2406,8 @@ window.__ModuleLoader__.load({
         if (targets.length === 0) return
         runningRef.current = true
         stopRequestedRef.current = false
+        setAborted(false)
+        abortGuardRef.current = createAbortGuard()
         setRunning(true)
         setStopRequestedState(false)
         setLastRun(null)
@@ -2387,7 +2431,17 @@ window.__ModuleLoader__.load({
           if (mountedRef.current) {
             setProgress({ total: targets.length, done: i, currentName: name, currentVersion: startRow.version, target: startRow.target })
           }
-          const outcome = await updateOne(startRow)
+          let outcome
+          try {
+            outcome = await Promise.race([updateOne(startRow), abortGuardRef.current.promise])
+          } catch (abortError) {
+            if (!abortError || abortError.code !== 'aborted') throw abortError
+            aborted = true
+            setAborted(true)
+            patchRow(name, { status: 'update', phase: null, notice: { key: 'progressForceNote' }, error: null })
+            completed += 1
+            break
+          }
           if (outcome.kind === 'updated' || outcome.kind === 'restart') {
             succeeded += 1
             if (outcome.kind === 'restart') {
@@ -2427,12 +2481,13 @@ window.__ModuleLoader__.load({
           if (i < targets.length - 1 && !stopRequestedRef.current) await delay(160)
         }
         if (stopRequestedRef.current && completed < targets.length) stopped = true
+        abortGuardRef.current = null
         runningRef.current = false
         if (mountedRef.current) {
           setRunning(false)
           setStopRequestedState(false)
           setProgress(null)
-          setLastRun({ total: targets.length, completed, succeeded, restart, failed, stopped, automatic: options.automatic === true })
+          setLastRun({ total: targets.length, completed, succeeded, restart, failed, stopped, aborted, automatic: options.automatic === true })
         }
       }, [patchRow, updateOne])
 
@@ -2490,6 +2545,25 @@ window.__ModuleLoader__.load({
         setStopRequestedState(true)
       }, [])
 
+      // requestForceAbort stops waiting on the native call in flight and skips the
+      // rest of the queue. It does not (and cannot) cancel work inside DSH: the
+      // panel says so and asks for a re-check afterwards.
+      const requestForceAbort = useCallback(() => {
+        if (!(runningRef.current || togglingRef.current || removingRef.current)) return
+        setAborted(true)
+        const guard = abortGuardRef.current
+        if (guard) guard.abort()
+        if (runningRef.current) {
+          setProgress((prev) => (prev ? { ...prev, aborted: true } : prev))
+        }
+        if (togglingRef.current) {
+          setToggleProgress((prev) => (prev ? { ...prev, aborted: true } : prev))
+        }
+        if (removingRef.current) {
+          setRemoveProgress((prev) => (prev ? { ...prev, aborted: true } : prev))
+        }
+      }, [setAborted])
+
       const changeBundleEnabled = useCallback(async (row, enabled) => {
         const name = row.name
         let outcome = null
@@ -2533,6 +2607,8 @@ window.__ModuleLoader__.load({
         })
         if (targets.length === 0) return
         togglingRef.current = true
+        setAborted(false)
+        abortGuardRef.current = createAbortGuard()
         setLastRun(null)
         setLastToggleRun(null)
         setLastRemoveRun(null)
@@ -2541,6 +2617,7 @@ window.__ModuleLoader__.load({
         let restart = 0
         let failed = 0
         let completed = 0
+        let aborted = false
         try {
           for (let i = 0; i < targets.length; i += 1) {
             const name = targets[i]
@@ -2550,7 +2627,17 @@ window.__ModuleLoader__.load({
             if (mountedRef.current) {
               setToggleProgress({ enabled, total: targets.length, done: i, currentName: name, currentDone: i })
             }
-            const outcome = await changeBundleEnabled(startRow, enabled)
+            let outcome
+            try {
+              outcome = await Promise.race([changeBundleEnabled(startRow, enabled), abortGuardRef.current.promise])
+            } catch (abortError) {
+              if (!abortError || abortError.code !== 'aborted') throw abortError
+              aborted = true
+              completed += 1
+              setAborted(true)
+              patchRow(name, { switchPhase: null, enableNotice: { key: 'progressForceNote' } })
+              break
+            }
             if (outcome.ok) {
               succeeded += 1
               if (outcome.restart) {
@@ -2573,9 +2660,10 @@ window.__ModuleLoader__.load({
           }
         } finally {
           togglingRef.current = false
+          abortGuardRef.current = null
           if (mountedRef.current) {
             setToggleProgress(null)
-            setLastToggleRun({ enabled, total: targets.length, completed, succeeded, restart, failed })
+            setLastToggleRun({ enabled, total: targets.length, completed, succeeded, restart, failed, aborted })
           }
         }
       }, [changeBundleEnabled, patchRow])
@@ -2590,6 +2678,8 @@ window.__ModuleLoader__.load({
         }
         if (targets.length === 0) return
         removingRef.current = true
+        setAborted(false)
+        abortGuardRef.current = createAbortGuard()
         setLastRun(null)
         setLastToggleRun(null)
         setRemoveProgress({ total: targets.length, done: 0, currentName: targets[0] })
@@ -2597,6 +2687,7 @@ window.__ModuleLoader__.load({
         let restart = 0
         let failed = 0
         let completed = 0
+        let aborted = false
         try {
           for (let i = 0; i < targets.length; i += 1) {
             const name = targets[i]
@@ -2604,14 +2695,21 @@ window.__ModuleLoader__.load({
             if (!canUninstallRow(startRow, PACKAGE)) continue
             patchRow(name, { phase: 'removing', notice: { key: 'phaseRemoving' }, error: null, enableNotice: null })
             if (mountedRef.current) {
-              setRemoveProgress({ total: targets.length, done: i, currentName: name })
+              setRemoveProgress({ total: targets.length, done: i, currentName: name, aborted: false })
             }
             let outcome = null
             let thrown = null
             try {
-              const raw = await invoke('removeBundle', [name], UPDATE_TIMEOUT_MS)
+              const raw = await Promise.race([invoke('removeBundle', [name], UPDATE_TIMEOUT_MS), abortGuardRef.current.promise])
               outcome = parseRemovePayload(raw)
             } catch (error) {
+              if (error && error.code === 'aborted') {
+                aborted = true
+                completed += 1
+                setAborted(true)
+                patchRow(name, { phase: null, notice: { key: 'progressForceNote' }, error: null })
+                break
+              }
               thrown = error
             }
             const actual = await fetchBundle(name)
@@ -2649,15 +2747,16 @@ window.__ModuleLoader__.load({
             }
             completed += 1
             if (mountedRef.current) {
-              setRemoveProgress({ total: targets.length, done: i + 1, currentName: name })
+              setRemoveProgress({ total: targets.length, done: i + 1, currentName: name, aborted })
             }
             if (i < targets.length - 1) await delay(160)
           }
         } finally {
           removingRef.current = false
+          abortGuardRef.current = null
           if (mountedRef.current) {
             setRemoveProgress(null)
-            setLastRemoveRun({ total: targets.length, completed, succeeded, restart, failed })
+            setLastRemoveRun({ total: targets.length, completed, succeeded, restart, failed, aborted })
           }
         }
       }, [fetchBundle, invoke, patchRow, updateRows])
@@ -2947,15 +3046,20 @@ window.__ModuleLoader__.load({
                 t('progressTitle', { name: progressName || t('heroTitle') }),
                 h('span', null, t('progressCount', { current: Math.min(progress.done + 1, progress.total), total: progress.total })),
               ),
-              h('button', {
-                type: 'button', className: 'ocu-btn small', disabled: stopRequested, onClick: requestStop,
-              }, stopRequested ? t('stopping') : t('stopQueue')),
+              h('div', { className: 'ocu-progress-actions' },
+                h('button', {
+                  type: 'button', className: 'ocu-btn small', disabled: stopRequested || Boolean(progress.aborted), onClick: requestStop,
+                }, stopRequested ? t('stopping') : t('stopQueue')),
+                h('button', {
+                  type: 'button', className: 'ocu-btn small danger', disabled: aborted, onClick: requestForceAbort,
+                }, aborted ? t('forceAborting') : t('forceAbort')),
+              ),
             ),
             h('div', { className: 'ocu-progress-bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': progress.total, 'aria-valuenow': progress.done },
               h('div', { className: 'ocu-progress-fill', style: { width: progressPercent + '%' } }),
             ),
-            h('div', { className: stopRequested ? 'ocu-progress-note stop' : 'ocu-progress-note' },
-              stopRequested ? t('progressStopNote') : (progressRow ? t(progressRow.updateKind === 'git-reinstall' ? 'progressSubGit' : 'progressSub', { from: progress.currentVersion, to: progress.target }) : t('progressNote')),
+            h('div', { className: (progress.aborted ? 'ocu-progress-note stop' : stopRequested ? 'ocu-progress-note stop' : 'ocu-progress-note') },
+              progress.aborted ? t('progressForceNote') : stopRequested ? t('progressStopNote') : (progressRow ? t(progressRow.updateKind === 'git-reinstall' ? 'progressSubGit' : 'progressSub', { from: progress.currentVersion, to: progress.target }) : t('progressWaitNote')),
             ),
           ) : null,
 
@@ -2966,11 +3070,14 @@ window.__ModuleLoader__.load({
                 t('toggleProgressTitle', { action: toggleAction, name: toggleProgressName || t('heroTitle') }),
                 h('span', null, t('toggleProgressCount', { current: Math.min(toggleProgress.done + 1, toggleProgress.total), total: toggleProgress.total })),
               ),
+              h('button', {
+                type: 'button', className: 'ocu-btn small danger', disabled: aborted, onClick: requestForceAbort,
+              }, aborted ? t('forceAborting') : t('forceAbort')),
             ),
             h('div', { className: 'ocu-progress-bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': toggleProgress.total, 'aria-valuenow': toggleProgress.done },
               h('div', { className: 'ocu-progress-fill', style: { width: toggleProgressPercent + '%' } }),
             ),
-            h('div', { className: 'ocu-progress-note' }, t('toggleProgressSub', { action: toggleAction })),
+            h('div', { className: toggleProgress.aborted ? 'ocu-progress-note stop' : 'ocu-progress-note' }, toggleProgress.aborted ? t('progressForceNote') : t('toggleProgressWaitSub', { action: toggleAction })),
           ) : null,
 
           removing && removeProgress ? h('div', { className: 'ocu-progress ocu-remove-progress', role: 'status', 'aria-live': 'polite' },
@@ -2987,11 +3094,14 @@ window.__ModuleLoader__.load({
                 t('removeProgressTitle', { name: removeProgressName || t('heroTitle') }),
                 h('span', null, t('progressCount', { current: Math.min(removeProgress.done + 1, removeProgress.total), total: removeProgress.total })),
               ),
+              h('button', {
+                type: 'button', className: 'ocu-btn small danger', disabled: aborted, onClick: requestForceAbort,
+              }, aborted ? t('forceAborting') : t('forceAbort')),
             ),
             h('div', { className: 'ocu-progress-bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': removeProgress.total, 'aria-valuenow': removeProgress.done },
               h('div', { className: 'ocu-progress-fill', style: { width: removeProgressPercent + '%' } }),
             ),
-            h('div', { className: 'ocu-progress-note' }, t('removeProgressSub')),
+            h('div', { className: removeProgress.aborted ? 'ocu-progress-note stop' : 'ocu-progress-note' }, removeProgress.aborted ? t('progressForceNote') : t('removeProgressWaitSub')),
           ) : null,
 
           !running && !toggling && !removing && runSummary ? h('div', { className: 'ocu-banner ' + runSummary.tone, role: 'status', 'aria-live': 'polite' },
@@ -3256,6 +3366,7 @@ window.__ModuleLoader__.load({
         canUninstallRow,
         AUTO_UPDATE_KEY,
         pickSelfAutoCandidate,
+        createAbortGuard,
         readAutoPreference,
         writeAutoPreference,
         extractEntries,

@@ -253,6 +253,23 @@ test('run summaries handle success, partial failure, total failure and stop', ()
   assert.equal(I.summarizeRun(null, tZh), null)
 })
 
+test('force-stop guard rejects with aborted and summaries report it', async () => {
+  const guard = I.createAbortGuard()
+  let settled = 'pending'
+  guard.promise.then(() => { settled = 'resolved' }, (error) => { settled = error.code })
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  assert.equal(settled, 'pending')
+  guard.abort()
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  assert.equal(settled, 'aborted')
+  guard.abort()
+  const abortedRun = { total: 3, completed: 2, succeeded: 1, restart: 0, failed: 0, stopped: false, aborted: true }
+  assert.match(I.summarizeRun(abortedRun, tZh).text, /已强制终止：已完成 2\/3 个/)
+  assert.equal(I.summarizeRun(abortedRun, tZh).tone, 'warn')
+  assert.equal(I.summarizeToggleRun({ enabled: true, total: 16, completed: 15, succeeded: 14, restart: 0, failed: 0, aborted: true }, tZh).tone, 'warn')
+  assert.match(I.summarizeRemoveRun({ total: 2, completed: 1, succeeded: 1, restart: 0, failed: 0, aborted: true }, tZh).text, /已强制终止/)
+})
+
 test('display names and avatar initials are stable', () => {
   assert.equal(I.displayNameOf({ name: 'dsh-demo-plugin' }), 'Demo Plugin')
   assert.equal(I.displayNameOf({ name: '@scope/dsh-abc', title: 'Custom' }), 'Custom')

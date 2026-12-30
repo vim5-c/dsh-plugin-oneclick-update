@@ -117,6 +117,7 @@ window.__ModuleLoader__.load({
 - `setBundleEnabled`：`invoke('setBundleEnabled', [name, enabled], UPDATE_TIMEOUT_MS)`；`parseEnablePayload` 解析直接结果或 ok 包裹及错误；核对原生回执与 `fetchBundle` 实际状态。必要时标记重启（`restartNames`/`restartSet`）。
 - 本插件自身保护：不能停用/勾选/卸载自己（停用/卸载请到「插件监管中心」操作）；**但允许更新自己**（行内手动更新按钮 + 顶部自动更新开关，走专用 `runSelfUpdate`）。`canUninstallRow(row, selfName)` 判定是否可卸载（内置/受管理/自身不可）。
 - 单个启停 `runToggle`，批量 `runToggles`；进度 `toggleProgress`、汇总 `lastToggleRun`、`summarizeToggleRun`。
+- 批量更新/启停/卸载都有两档中止：**停止后续**（`stopRequestedRef`，等当前一项回执）与**强制终止**（`requestForceAbort` + `createAbortGuard()`，用 `Promise.race` 放弃等待当前回执并跳过剩余项，行上挂 `progressForceNote`）。强制终止只是面板不再等待，**不能取消 DSH 内部正在进行的操作**，所以文案必须说明后台可能仍在收尾、请稍后重新检查；汇总走 `summaryAborted`（`run.aborted` 优先于 `run.stopped`）。进度提示统一带「单个插件可能需要几分钟，请耐心等待」（`progressWaitNote` / `toggleProgressWaitSub` / `removeProgressWaitSub`）。
 
 ### 卸载
 
