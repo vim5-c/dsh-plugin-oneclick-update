@@ -2,7 +2,7 @@
 
 本插件已经具备发布所需的 npm 包结构、DSH Bundle 声明、客户端入口、图标与 MIT 许可证。发布到社区插件市场需要先公开 GitHub 仓库并发布 npm 包，然后向 **Awesome DSH Plugin** 提交一个 YAML 文件；市场页面会根据仓库与 npm 数据生成。
 
-> 当前发布状态（2026-12-30，Asia/Shanghai）：GitHub 仓库 [vim5-c/dsh-plugin-oneclick-update](https://github.com/vim5-c/dsh-plugin-oneclick-update) 已公开并推送，版本代码提交为 `a889a69`（`feat: add dedicated batch mode, select-first-five, and batch uninstall`），标签 `v1.3.0` 已推送；`main` 之后仅追加了发布记录文档提交。npm 包 [dsh-plugin-oneclick-update](https://www.npmjs.com/package/dsh-plugin-oneclick-update) 已上线 **`1.3.0` 且 `latest` 为 `1.3.0`**；该版本在自动更新、启停/批量操作与 GitLab/Bitbucket 来源之上，新增了专用批量设置模式、按当前排列顺序一键选五个，以及带确认与进度提示的批量卸载。发布采用 npm staged publishing（暂存发布），并由账号 `w-b` 在 npm 网页用已绑定的安全密钥批准，暂存队列已清空。Awesome DSH Plugin 收录 [PR #28074](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/28074) 已提交并已更新描述；PR 仍开放，`Submission gate` 可能因仓库创建不足 1 天而暂时失败，该检查会自动重跑，无需重复提交；合并时间由市场维护方决定。
+> 当前发布状态（2026-12-31，Asia/Shanghai）：GitHub 仓库 [vim5-c/dsh-plugin-oneclick-update](https://github.com/vim5-c/dsh-plugin-oneclick-update) 已公开并推送，`origin/main` = `2e2f91d`，标签 `v1.4.1` 已推送（指向 `2e2f91d`）。npm 包 [dsh-plugin-oneclick-update](https://www.npmjs.com/package/dsh-plugin-oneclick-update) 已上线 **`1.4.1` 且 `latest` 为 `1.4.1`**；该版本在 `1.4.0`（本插件自动更新自己、一键选五个可连点续选）之上，为批量更新/启用/停用/卸载新增**强制终止**与「请耐心等待」进度提示。发布采用 npm staged publishing（暂存发布），由账号 `w-b` 在 npm 网页用已绑定的安全密钥批准（`1.4.1` 暂存已批准发布）。Awesome DSH Plugin 收录 [PR #28074](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/28074) 的 `check` 与 `Submission gate` **均已通过**（2026-12-31，仓库满 24 小时后向 fork 分支推送新提交触发重跑）；PR 仍开放，**只等维护方审核合并**，无需重复提交。
 
 ## 无法直接访问 GitHub 时：先只发 npm
 
@@ -82,7 +82,7 @@ npm publish --access public
 npm view dsh-plugin-oneclick-update version
 ```
 
-当前提交暂存版本为 `1.4.1`（`1.4.0` 已在线上）。对于开启了 2FA 且要求暂存发布的 npm 账号，实际发布流程为：
+当前线上版本为 `1.4.1`（`latest = 1.4.1`）。对于开启了 2FA 且要求暂存发布的 npm 账号，实际发布流程为：
 
 ```powershell
 npm stage publish --access public
@@ -96,7 +96,7 @@ npm stage publish --access public
 | --- | --- | --- | --- |
 | `1.3.0` | 2026-12-30 | `1e876873-c5fd-4852-a712-abb31ed8168e` | 网页批准成功 |
 | `1.4.0` | 2026-12-30 | `640d0ba2-5871-42d1-9cef-c2117c1a59ab` | 网页批准成功，`npm stage list` 返回空列表 |
-| `1.4.1` | 2026-12-30 | `de35e19a-16c5-4de3-b3e1-4d3d7b7724e2` | 已暂存，等待网页批准 |
+| `1.4.1` | 2026-12-30 | `de35e19a-16c5-4de3-b3e1-4d3d7b7724e2` | 网页批准成功，线上 `latest = 1.4.1` |
 
 `npm stage publish` 这条命令在 PowerShell 里会因为 npm 的 `warn stage`（`repository.url` 规范化提示）走 stderr 而显示为“退出码 1”，但同一输出末尾的 `+ dsh-plugin-oneclick-update@1.4.0 (staged with id …)` 说明暂存其实成功了——**以 `npm stage list` 为准**，不要凭退出码重复暂存。
 
@@ -104,7 +104,7 @@ npm stage publish --access public
 
 - 生成粒度 token 时需要启用 Bypass 2FA 并有对应发布权限；普通 token 可能只能暂存、不能批准。不要把任何 token、验证码或恢复码写入仓库、文档或聊天。
 - npm 官方文档说明暂存版本发布（`npm stage publish`）不需要 2FA，但批准（`npm stage approve`）需要 2FA 证明；部分旧版 npm CLI 或不支持安全密钥的终端可能无法完成批准，此时在 npm 网页审批更稳。
-- 发布前先运行 `node --check client.js`、`node --test test/updater.test.mjs`（当前 36 项通过）和 `npm pack --dry-run`，确认只包含预期的插件运行与说明文件，不包含 `.research`、临时文件或凭据。
+- 发布前先运行 `node --check client.js`、`node --test test/updater.test.mjs`（当前 39 项通过）和 `npm pack --dry-run`，确认只包含预期的插件运行与说明文件，不包含 `.research`、临时文件或凭据。
 
 本次 `1.3.0` 的实际发布结果：
 

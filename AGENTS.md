@@ -8,8 +8,8 @@ This project is a DSH Web UI plugin. **Before editing, read `docs/PROJECT_KB.md`
 
 - GitHub: https://github.com/vim5-c/dsh-plugin-oneclick-update
 - npm: `dsh-plugin-oneclick-update`
-- Current version: **1.4.0** (published 2026-12-30, `latest = 1.4.0`)
-- Release-time code head on `main`: `3daf91c` (pushed); tag `v1.4.0` points at `3daf91c`. `v1.3.0` still points at `a889a69` — do not move it. The handoff KB/AGENTS docs (`d2cf1e4`) are now pushed too (the 1.4.0 feature commit touched them), so `main` is public including these notes; keep them factual.
+- Current version: **1.4.1** (published, `latest = 1.4.1`; npm stage `de35e19a-16c5-4de3-b3e1-4d3d7b7724e2` approved on npm web)
+- Release-time code head on `main`: `2e2f91d` (pushed); tag `v1.4.1` points at `2e2f91d`, `v1.4.0` at `3daf91c`, `v1.3.0` at `a889a69` — do not move any tag. `main` is public including these notes; keep them factual.
 
 ## Start every new context with
 
@@ -20,7 +20,7 @@ node --check client.js
 node --test test/updater.test.mjs
 ```
 
-Baseline: 39 tests pass (updated 2026-12-30). Repo should be clean. Read `docs/PROJECT_KB.md` before touching code.
+Baseline: 39 tests pass (updated 2026-12-31). Repo should be clean. Read `docs/PROJECT_KB.md` before touching code.
 
 ## Hard product constraints (user-requested)
 
@@ -45,15 +45,16 @@ Baseline: 39 tests pass (updated 2026-12-30). Repo should be clean. Read `docs/P
 
 ## Release / publish (do not repeat mistakes)
 
-- **1.3.0 is already live on npm and tagged.** Never republish an existing npm version; bump `package.json` (e.g. 1.4.0) and update README/PUBLISHING before a new release.
+- **1.3.0, 1.4.0 and 1.4.1 are already live on npm and tagged.** Never republish an existing npm version; bump `package.json` (e.g. 1.4.2) and update README/PUBLISHING before a new release.
 - Before release: `node --check client.js`, `node --test test/updater.test.mjs`, `npm pack --dry-run`. Package `files` is a whitelist; keep `.research`, temp scripts, `.tgz`, tokens/OTPs out of Git and npm.
 - npm account `w-b` requires 2FA/staged publishing for this setup: plain `npm publish --access public` returned 403. Use `npm stage publish --access public`, then approve the staged version on npm `Settings → Staged Packages` with the user's security key/passkey (or `npm stage approve <stage-id>` with proper 2FA). Verify with `npm view dsh-plugin-oneclick-update version dist-tags` and `npm stage list dsh-plugin-oneclick-update --json`. **Never print, save, or commit tokens/OTPs; user interaction is required for auth.**
-- Push `main` and a new tag to `origin` (GitHub). Network 443 timeouts happened; retry. Do not move `v1.3.0` tag.
+- As of 2026-12-31 the local npm CLI token returns E401 for authenticated commands (`npm stage list` fails); run `npm login` before the next staged publish. Public reads (`npm view`) still work.
+- Push `main` and a new tag to `origin` (GitHub). Network 443 timeouts / connection resets happened; retry in a loop. Do not move existing tags.
 
-## Marketplace status (as of 2026-12-30)
+## Marketplace status (as of 2026-12-31)
 
-- Awesome DSH Plugin PR **#28074** is open and **not merged**. `check` passed; `Submission gate` failed because the GitHub repo was created at `2026-12-29T23:54:32Z` and was under 24h old at check time (eligible after **2026-12-31 07:54:32 Asia/Shanghai**). It needs a rerun after that and maintainer review/merge. The marketplace index will not include the plugin until merged. Do not recreate the PR or republish npm for this. YAML source: `submission/vim5-c__dsh-plugin-oneclick-update.yml`; upstream path `data/plugins/vim5-c__dsh-plugin-oneclick-update.yml`.
+- Awesome DSH Plugin PR **#28074** is open and **not merged**. `check` and `Submission gate` **both pass** now: the 24h repo-age gate (eligible after 2026-12-31 07:54:32 Asia/Shanghai) was cleared by pushing commit `ddb7d84` to the fork branch `add-dsh-plugin-oneclick-update`, which re-triggered the checks (base-repo `rerun_failed_jobs` needs admin rights and returns 403 — pushing to the fork is the way to re-trigger). The PR description is synced to 1.4.1 wording and a comment asks maintainers to review. Only maintainer review/merge is outstanding; the marketplace index will not include the plugin until merged. Do not recreate the PR or republish npm for this. YAML source: `submission/vim5-c__dsh-plugin-oneclick-update.yml`; upstream path `data/plugins/vim5-c__dsh-plugin-oneclick-update.yml`.
 
 ## Current open items
 
-- Only marketplace PR merge/gate rerun is outstanding; no pending code work. If the user asks for a rewrite/feature, work from this folder, bump version only when publishing, run tests, and verify the panel in DSH after UI changes.
+- Only marketplace PR maintainer merge is outstanding (both checks pass); no pending code work. If the user asks for a rewrite/feature, work from this folder, bump version only when publishing, run tests, and verify the panel in DSH after UI changes.

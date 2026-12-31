@@ -1,7 +1,7 @@
 # 项目知识库：dsh-plugin-oneclick-update（插件一键更新）
 
-> 最近更新：2026-12-30（Asia/Shanghai）。给新开上下文的开发助手使用；先读本文件，再按任务查阅 `README.md`、`docs/PUBLISHING.md` 和源码。
-> 当前版本：**1.4.0**。已发布到 npm，线上 `latest = 1.4.0`。
+> 最近更新：2026-12-31（Asia/Shanghai）。给新开上下文的开发助手使用；先读本文件，再按任务查阅 `README.md`、`docs/PUBLISHING.md` 和源码。
+> 当前版本：**1.4.1**。已发布到 npm，线上 `latest = 1.4.1`。
 
 ## 1. 项目是什么
 
@@ -22,19 +22,19 @@ DeepSeek Harness（DSH）的 Web UI 插件，在左侧栏增加「插件一键�
 - DSH 安装目录（只读参考）：`C:\Users\ASUS\AppData\Local\Programs\DeepSeek Harness\resources\app.asar\dsh\`
 - 当前 DSH Profile：`C:\Users\ASUS\.dsh\profiles\desktop`。本项目已在其中作为本地插件安装并启用；修改 `client.js` 后 HMR 在本次开发中可用，但最终验证仍需重新打开插件面板确认。
 
-## 3. 当前发布状态（2026-12-30）
+## 3. 当前发布状态（2026-12-31）
 
 | 项 | 状态 |
 | --- | --- |
-| npm `dsh-plugin-oneclick-update` | **1.4.0 已上线，`latest = 1.4.0`**（2026-12-30 网页批准暂存 `640d0ba2-5871-42d1-9cef-c2117c1a59ab`）；`npm view dsh-plugin-oneclick-update version dist-tags` 可复核 |
-| npm 暂存队列 | 已清空：`npm stage list dsh-plugin-oneclick-update --json` 返回 `[]` |
-| Git 分支 | `origin/main` = `3daf91c`（1.4.0 功能提交）；交接文档 `d2cf1e4` 已随之推送，**仓库现在是公开的**，写内容时按公开文档对待 |
-| Git 标签 | `v1.4.0` → `3daf91c`；`v1.3.0` 仍指向 `a889a69`，不要移动 |
-| Awesome DSH Plugin | PR `#28074` 已提交且描述同步到 `1.3.0`，**仍为 open、未合并** |
-| PR 校验 | `check` 已通过；`Submission gate` 首次运行失败，原因是当时仓库创建不足 24 小时 |
-| 市场收录生效条件 | `vim5-c/dsh-plugin-oneclick-update` 创建于 `2026-12-29T23:54:32Z`（北京时间 2026-12-30 07:54:32）；到北京时间 **2026-12-31 07:54:32** 才满 24 小时，之后需维护方重新运行校验并审核合并 |
+| npm `dsh-plugin-oneclick-update` | **1.4.1 已上线，`latest = 1.4.1`**（2026-12-30 暂存 `de35e19a-16c5-4de3-b3e1-4d3d7b7724e2` 经网页批准；此前 `1.4.0` 由 `640d0ba2-5871-42d1-9cef-c2117c1a59ab` 批准）；`npm view dsh-plugin-oneclick-update version dist-tags` 可复核 |
+| npm 暂存队列 | `1.4.1` 已批准发布。注意：本机 npm CLI 令牌当前返回 E401（`npm stage list` 不可用），下次暂存发布前先 `npm login`；公共读取 `npm view` 不受影响 |
+| Git 分支 | `origin/main` = `2e2f91d`（含 1.4.1 功能 `dec6db4`、bump `a236354`、发布文档 `2e2f91d`）；**仓库是公开的**，写内容时按公开文档对待 |
+| Git 标签 | `v1.4.1` → `2e2f91d`；`v1.4.0` → `3daf91c`；`v1.3.0` 仍指向 `a889a69`，都不要移动 |
+| Awesome DSH Plugin | PR `#28074` 已提交且描述同步到 `1.4.1`（含强制终止措辞），**仍为 open、未合并** |
+| PR 校验 | `check` 与 `Submission gate` **均已通过**（2026-12-31）：仓库满 24 小时后，向 fork 分支 `add-dsh-plugin-oneclick-update` 推送新提交 `ddb7d84` 触发重跑（基库 `rerun_failed_jobs` 需要管理员权限，返回 403） |
+| 市场收录生效条件 | 24 小时门槛已过、校验已通过；**只剩维护方审核合并**，合并时间由市场维护方决定 |
 
-注意：不要重新发布已上线的版本（npm 版本不可覆盖），也不要重复创建市场 PR。`1.4.0` 的 npm 与 GitHub 均已完成；**只有市场收录 PR 尚未合并**。
+注意：不要重新发布已上线的版本（npm 版本不可覆盖），也不要重复创建市场 PR。`1.4.1` 的 npm 与 GitHub 均已完成；**只有市场收录 PR 尚未合并**。
 
 ## 4. 新上下文启动步骤
 
@@ -175,7 +175,7 @@ npm pack --dry-run
 
 详细步骤和凭证注意事项见 `docs/PUBLISHING.md`，这里只记要点：
 
-1. 改动代码后更新 `package.json` 的 `version`（当前线上 1.4.0，下一版至少 **1.5.0**），并同步 `README.md` 状态、必要时 `docs/PUBLISHING.md`、`submission` YAML 描述。
+1. 改动代码后更新 `package.json` 的 `version`（当前线上 1.4.1，下一版至少 **1.4.2**），并同步 `README.md` 状态、必要时 `docs/PUBLISHING.md`、`submission` YAML 描述。
 2. 跑 `node --check client.js`、`node --test test/updater.test.mjs`、`npm pack --dry-run`；确认包内只有预期文件，不含 `.research`、密钥、token、OTP、临时脚本。`package.json.files` 白名单决定发布内容。
 3. Git：`git add` 预期文件 → commit → `git push origin main`；新版本另打 tag（如 `v1.4.0`）并推送。网络偶发 443 超时重试即可；**绝不把 token/OTP 写入命令输出、文档或聊天**。仓库当前 remote `origin` 指向 `https://github.com/vim5-c/dsh-plugin-oneclick-update.git`。
 4. npm 账号 `w-b` 使用 2FA/staged publishing：直接 `npm publish --access public` 曾因需要 2FA bypass 返回 403。实际可用：
@@ -183,7 +183,7 @@ npm pack --dry-run
    npm stage publish --access public
    ```
    然后按提示在 npm 网页 `Settings → Staged Packages` 里用已绑定的安全密钥/通行密钥批准，或使用有 2FA 凭据的终端 `npm stage approve <stage-id>`。发布后 `npm view dsh-plugin-oneclick-update version dist-tags` 和 `npm stage list dsh-plugin-oneclick-update --json` 验证。**不要生成 token 或 OTP 写进仓库；需要用户交互授权。**
-5. Awesome DSH Plugin：只新增 `data/plugins/vim5-c__dsh-plugin-oneclick-update.yml` 一个文件并通过 PR 提交，README/索引由维护方生成。当前 PR `#28074` 已存在；后续能力变化可更新 PR 描述或追加 YAML 变更，不要重复开 PR。收录要等维护方审核合并，且仓库创建满 24 小时后的 `Submission gate` 需要重跑。
+5. Awesome DSH Plugin：只新增 `data/plugins/vim5-c__dsh-plugin-oneclick-update.yml` 一个文件并通过 PR 提交，README/索引由维护方生成。当前 PR `#28074` 已存在，`check` 与 `Submission gate` 已于 2026-12-31 重跑并通过（向 fork 分支推新提交即可触发重跑），只等维护方审核合并。后续能力变化可更新 PR 描述或追加 YAML 变更，不要重复开 PR。
 6. 本地构建的 `.tgz` 是产物，不是源码；`.gitignore` 会忽略，不要 commit。
 
 ## 11. 已知限制与不要踩的坑
@@ -196,10 +196,10 @@ npm pack --dry-run
 - 自动更新默认关闭；含义是**本插件更新自己**（`runSelfUpdate`，其他插件永不自动更新）；状态只保存在浏览器本地存储 `dsh-plugin-oneclick-update.auto-self-update`，不写入 Profile/仓库；打开面板才触发，不后台轮询；自我更新会重载面板界面。
 - 强制结束进程/断电时 `beforeunload` 无法保证；界面只能提示保持 DSH 打开，并在重新打开后重试。
 - 不要把 UI 提示写死 GitHub；GitLab/Bitbucket 用 `{provider}` 平台名（已有回归测试）。
-- 不要动已有的 `1.3.0` tag（指向 `a889a69`）；`v1.4.0` 指向 `3daf91c`。发布记录/文档提交在 tag 之后是正常的。
+- 不要动已有的 tag：`1.3.0` 指向 `a889a69`、`v1.4.0` 指向 `3daf91c`、`v1.4.1` 指向 `2e2f91d`。发布记录/文档提交在 tag 之后是正常的。
 - Awesome PR 未合并前，插件市场索引不保证已显示；用户此前已确认无需重复发布 npm 或重建 PR，卡点仅是时间门槛 + 维护方审核。
 
 ## 12. 当前待办
 
-- [ ] 关注 Awesome DSH Plugin PR `#28074`（open）；仓库满 24 小时（北京时间 2026-12-31 07:54 之后）让 `Submission gate` 重跑，并把 PR 描述同步到 `1.4.0`，等待维护方审核合并。`1.4.0` 的 npm、GitHub、tag 已完成。
+- [ ] 关注 Awesome DSH Plugin PR `#28074`（open）：`Submission gate` 已于 2026-12-31 重跑并通过，PR 描述已同步到 `1.4.1`，**只等维护方审核合并**。`1.4.1` 的 npm、GitHub、tag 均已完成。
 - [ ] 没有其他功能性待办；用户如提出新改动，按第 10 节 bump 版本、测试、发布、推送，不覆盖已上线版本。
